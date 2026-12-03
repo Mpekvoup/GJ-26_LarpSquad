@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://tjtvit0vmwad"]
+
+[ext_resource type="Shader" uid="uid://dsqej1kihbwfd" path="res://shaders/post_process.gdshader" id="1_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_pp"]
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/intensity = 0.8
+shader_parameter/posterize_enabled = true
+shader_parameter/posterize_levels = 8.0
+shader_parameter/posterize_gamma = 1.0
+shader_parameter/pixel_size = 1
+shader_parameter/debug_show_depth = false
+shader_parameter/debug_depth_range = 30.0
+shader_parameter/debug_show_normals = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_pp"]
+material = SubResource("ShaderMaterial_pp")
+size = Vector2(2, 2)
+
+[node name="PostProcess" type="MeshInstance3D" unique_id=398772994]
+cast_shadow = 0
+extra_cull_margin = 16384.0
+mesh = SubResource("QuadMesh_pp")

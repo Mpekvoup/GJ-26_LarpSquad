@@ -1,0 +1,108 @@
+[gd_scene format=3 uid="uid://b5lj4ekpuonux"]
+
+[ext_resource type="Script" uid="uid://derumsw3c3xoo" path="res://scripts/debug/shader_sandbox.gd" id="1_sandbox"]
+[ext_resource type="Script" uid="uid://dxsrm0glck5a3" path="res://scripts/debug/free_camera.gd" id="2_cam"]
+[ext_resource type="Script" uid="uid://d3wpbtv7kbrex" path="res://scripts/debug/torch_flicker.gd" id="3_torch"]
+[ext_resource type="PackedScene" uid="uid://tjtvit0vmwad" path="res://scenes/post_process.tscn" id="4_pp"]
+[ext_resource type="PackedScene" uid="uid://cxx8856kdotwk" path="res://assets/models/game_jam.fbx" id="5_room"]
+
+[sub_resource type="Environment" id="Environment_dungeon"]
+background_mode = 1
+ambient_light_source = 2
+ambient_light_color = Color(0.25, 0.22, 0.3, 1)
+ambient_light_energy = 0.03
+tonemap_mode = 2
+ssao_enabled = true
+glow_enabled = true
+glow_intensity = 0.3
+glow_hdr_threshold = 1.5
+fog_enabled = true
+fog_light_color = Color(0.08, 0.07, 0.1, 1)
+fog_light_energy = 0.0
+fog_density = 0.03
+
+[sub_resource type="StandardMaterial3D" id="Mat_stone"]
+albedo_color = Color(0.42, 0.4, 0.38, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_floor"]
+material = SubResource("Mat_stone")
+size = Vector3(20, 0.2, 20)
+
+[node name="ShaderSandbox" type="Node3D" unique_id=1094380823 node_paths=PackedStringArray("post_process", "hud_label")]
+script = ExtResource("1_sandbox")
+post_process = NodePath("Camera3D/PostProcess")
+hud_label = NodePath("HUD/Label")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=548323900]
+environment = SubResource("Environment_dungeon")
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1987427591]
+transform = Transform3D(1, 0, 0, 0, 0.9397, 0.342, 0, -0.342, 0.9397, 0, 2.2, 4.5)
+current = true
+fov = 70.0
+script = ExtResource("2_cam")
+
+[node name="PostProcess" parent="Camera3D" unique_id=1031233233 instance=ExtResource("4_pp")]
+transform = Transform3D(0.99997795, -0.0066029457, 0.00074706844, 0.006602926, 0.9999781, 2.8401613e-05, -0.0007472397, -2.348423e-05, 0.9999997, 0, 0, 0)
+
+[node name="Floor" type="MeshInstance3D" parent="." unique_id=1214414200]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+mesh = SubResource("Mesh_floor")
+
+[node name="LampLight" type="OmniLight3D" parent="." unique_id=1406499835]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7602897, 0)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 0.4
+omni_range = 0.8
+
+[node name="GameJamRoom" parent="." unique_id=127006587 instance=ExtResource("5_room")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.02548647, 0, -0.0042648315)
+
+[node name="TableSpot" type="SpotLight3D" parent="." unique_id=1445993644]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.026740193, 2.732099, -0.009190798)
+light_color = Color(0.27734375, 0.20630535, 0.111587524, 1)
+light_energy = 0.967
+light_indirect_energy = 0.0
+light_size = 1.02
+shadow_enabled = true
+spot_range = 2.26
+spot_attenuation = 1.51
+spot_angle = 28.87
+spot_angle_attenuation = 1.8660649
+
+[node name="TableSpot2" type="SpotLight3D" parent="." unique_id=1760360814]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.00923264, 2.6474488, 0.0010774136)
+light_color = Color(0.42578125, 0.33339003, 0.25779724, 1)
+light_energy = 0.956
+light_indirect_energy = 1.634
+light_volumetric_fog_energy = 1.317
+shadow_enabled = true
+spot_attenuation = -0.44
+spot_angle = 48.94
+spot_angle_attenuation = 0.0075463816
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=173978515]
+transform = Transform3D(0.86601907, -0.35356307, 0.3535593, 0, 0.707103, 0.7071106, -0.500011, -0.6123712, 0.61236465, 0, 15.371382, 0)
+visible = false
+light_color = Color(0.8156863, 0.5411765, 0, 1)
+shadow_enabled = true
+
+[node name="Torch" type="OmniLight3D" parent="." unique_id=2003944353]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2643375, 0.022874117)
+visible = false
+light_color = Color(1, 0.6, 0.3, 1)
+light_energy = 13.089
+shadow_enabled = true
+script = ExtResource("3_torch")
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1744921790]
+
+[node name="Label" type="Label" parent="HUD" unique_id=1537206597]
+offset_left = 12.0
+offset_top = 10.0
+offset_right = 700.0
+offset_bottom = 110.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+text = "FPS"
