@@ -1,0 +1,132 @@
+[gd_scene format=3 uid="uid://ebcdl283tr10"]
+
+[ext_resource type="PackedScene" uid="uid://b2ke0inh4kjpy" path="res://StsartMenu/StartUI.tscn" id="1_b30rt"]
+[ext_resource type="PackedScene" uid="uid://x2cgwwe6x642" path="res://StsartMenu/campfire.tscn" id="2_lo15g"]
+
+[sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_l385y"]
+
+[sub_resource type="Sky" id="Sky_lo15g"]
+sky_material = SubResource("PanoramaSkyMaterial_l385y")
+
+[sub_resource type="Environment" id="Environment_siktk"]
+background_mode = 2
+sky = SubResource("Sky_lo15g")
+fog_enabled = true
+fog_light_color = Color(0.078125, 0.078125, 0.078125, 1)
+fog_light_energy = 0.0
+fog_density = 0.2
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.04
+volumetric_fog_albedo = Color(0, 0, 0, 1)
+volumetric_fog_emission_energy = 0.0
+adjustment_enabled = true
+adjustment_contrast = 1.05
+adjustment_saturation = 1.5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_b30rt"]
+albedo_color = Color(0.37254903, 0.18039216, 0.011764706, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_l385y"]
+material = SubResource("StandardMaterial3D_b30rt")
+size = Vector3(10, 0.25, 10)
+
+[sub_resource type="Animation" id="Animation_b30rt"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("../SubViewportContainer/SubViewport/Camera3D:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, 3, 5)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("../SubViewportContainer/SubViewport/Camera3D:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(-0.2617994, 0, 0)]
+}
+
+[sub_resource type="Animation" id="Animation_lo15g"]
+resource_name = "camera_sway"
+length = 5.0
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("../SubViewportContainer/SubViewport/Camera3D:position")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1, 2, 3, 4),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 3, 5), Vector3(0.2, 2.9, 5), Vector3(-0.1, 3.1, 5), Vector3(0.2, 3.2, 5), Vector3(0.4, 3, 5)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("../SubViewportContainer/SubViewport/Camera3D:rotation")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 1, 2, 3, 4),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(-0.2617994, 0, 0), Vector3(-0.20943952, 0.15707964, 0.02617994), Vector3(-0.31415927, 0.15707964, 0), Vector3(-0.20943952, -0.15707964, 0), Vector3(-0.31415927, -0.15707964, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_siktk"]
+_data = {
+&"RESET": SubResource("Animation_b30rt"),
+&"camera_sway": SubResource("Animation_lo15g")
+}
+
+[node name="Start" type="Node3D" unique_id=825596935]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=166745310]
+environment = SubResource("Environment_siktk")
+
+[node name="SubViewportContainer" type="SubViewportContainer" parent="." unique_id=1561488784]
+offset_right = 1920.0
+offset_bottom = 1080.0
+
+[node name="SubViewport" type="SubViewport" parent="SubViewportContainer" unique_id=2101897687]
+handle_input_locally = false
+mesh_lod_threshold = 0.0
+size = Vector2i(1920, 1080)
+render_target_update_mode = 4
+
+[node name="Camera3D" type="Camera3D" parent="SubViewportContainer/SubViewport" unique_id=46657165]
+transform = Transform3D(0.99999994, 0, 0, 0, 0.9659255, 0.25881898, 0, -0.25881895, 0.9659256, 0, 3, 5)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1694601621]
+mesh = SubResource("BoxMesh_l385y")
+
+[node name="Control" parent="." unique_id=82380937 instance=ExtResource("1_b30rt")]
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Control" unique_id=1895565552]
+libraries/ = SubResource("AnimationLibrary_siktk")
+autoplay = &"camera_sway"
+speed_scale = 0.2
+
+[node name="campfire" parent="." unique_id=668041891 instance=ExtResource("2_lo15g")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6562016, 0.27740002, 1.4062188)
+
+[node name="OmniLight3D" type="OmniLight3D" parent="campfire" unique_id=1469425080]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.67508626, 0)
+light_color = Color(0.87109375, 0.62312126, 0.14971924, 1)
+light_energy = 5.0
+light_volumetric_fog_energy = 5.0
+distance_fade_enabled = true
+omni_range = 20.0
