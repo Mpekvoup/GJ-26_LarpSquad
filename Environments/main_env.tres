@@ -1,0 +1,21 @@
+[gd_resource type="Environment" format=3 uid="uid://cro23570vt75m"]
+
+[sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_0p3wb"]
+
+[sub_resource type="Sky" id="Sky_dmshj"]
+sky_material = SubResource("PanoramaSkyMaterial_0p3wb")
+
+[resource]
+background_mode = 1
+sky = SubResource("Sky_dmshj")
+fog_enabled = true
+fog_light_color = Color(0.078125, 0.078125, 0.078125, 1)
+fog_light_energy = 0.0
+fog_density = 0.2
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.04
+volumetric_fog_albedo = Color(0, 0, 0, 1)
+volumetric_fog_emission_energy = 0.0
+adjustment_enabled = true
+adjustment_contrast = 1.05
+adjustment_saturation = 1.5

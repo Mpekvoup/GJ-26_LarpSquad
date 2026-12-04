@@ -1,0 +1,12 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/game/cards/card_data.gd" id="1_card"]
+
+[resource]
+script = ExtResource("1_card")
+title = "Sneak"
+description = "Pass the next enemy tile without a fight"
+effect = 4
+value = 1
+rarity = 1
+color = Color(0.36, 0.2, 0.48, 1)

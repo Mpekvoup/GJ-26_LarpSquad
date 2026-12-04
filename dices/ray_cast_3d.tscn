@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://bqeaaui1n8g7r"]
+
+[ext_resource type="Script" uid="uid://qr0v7dudiosi" path="res://dices/dice_raycast.gd" id="1_oswyb"]
+
+[node name="RayCast3D" type="RayCast3D" unique_id=1764936358]
+target_position = Vector3(0, -0.1, 0)
+hit_from_inside = true
+script = ExtResource("1_oswyb")
