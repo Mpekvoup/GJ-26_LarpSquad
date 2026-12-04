@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://b2ke0inh4kjpy" path="res://StsartMenu/StartUI.tscn" id="1_b30rt"]
 [ext_resource type="PackedScene" uid="uid://x2cgwwe6x642" path="res://StsartMenu/campfire.tscn" id="2_lo15g"]
+[ext_resource type="AudioStream" uid="uid://dhjinfnl0b8y" path="res://assets/audio/menu_music.mp3" id="3_music"]
 
 [sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_l385y"]
 
@@ -98,13 +99,17 @@ _data = {
 environment = SubResource("Environment_siktk")
 
 [node name="SubViewportContainer" type="SubViewportContainer" parent="." unique_id=1561488784]
-offset_right = 1920.0
-offset_bottom = 1080.0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+stretch = true
 
 [node name="SubViewport" type="SubViewport" parent="SubViewportContainer" unique_id=2101897687]
 handle_input_locally = false
 mesh_lod_threshold = 0.0
-size = Vector2i(1920, 1080)
+size = Vector2i(1152, 648)
 render_target_update_mode = 4
 
 [node name="Camera3D" type="Camera3D" parent="SubViewportContainer/SubViewport" unique_id=46657165]
@@ -130,3 +135,8 @@ light_energy = 5.0
 light_volumetric_fog_energy = 5.0
 distance_fade_enabled = true
 omni_range = 20.0
+
+[node name="MenuMusic" type="AudioStreamPlayer" parent="." unique_id=1203948577]
+stream = ExtResource("3_music")
+volume_db = -6.0
+autoplay = true

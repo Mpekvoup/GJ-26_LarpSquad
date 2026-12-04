@@ -1,0 +1,12 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/game/cards/card_data.gd" id="1_card"]
+
+[resource]
+script = ExtResource("1_card")
+title = "Haste"
+description = "Next step can reach {v} hexes away"
+effect = 3
+value = 2
+rarity = 1
+color = Color(0.62, 0.5, 0.12, 1)

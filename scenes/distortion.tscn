@@ -5,12 +5,24 @@
 [ext_resource type="Script" uid="uid://d3wpbtv7kbrex" path="res://scripts/debug/torch_flicker.gd" id="3_torch"]
 [ext_resource type="PackedScene" uid="uid://tjtvit0vmwad" path="res://scenes/post_process.tscn" id="4_pp"]
 [ext_resource type="PackedScene" uid="uid://0uc6gkrh4wuo" path="res://assets/models/GAME JAM.fbx" id="4_wuq37"]
+[ext_resource type="PackedScene" uid="uid://daafw8oxepiob" path="res://assets/models/mask/mask.fbx" id="6_mask"]
+[ext_resource type="PackedScene" uid="uid://dophmf08ofxs" path="res://assets/models/mask/eyes.fbx" id="7_eyes"]
+[ext_resource type="PackedScene" uid="uid://cgiiagetcvitl" path="res://assets/models/tiles/tiles.fbx" id="8_tiles"]
+[ext_resource type="Script" uid="uid://ce5qo4v021hu3" path="res://scripts/game/camera_intro.gd" id="9_intro"]
+[ext_resource type="PackedScene" uid="uid://x2pp6rsn13ys" path="res://assets/models/hero/hero.fbx" id="10_hero"]
+[ext_resource type="Script" path="res://scripts/game/hex_board.gd" id="11_board"]
+[ext_resource type="Script" path="res://scripts/game/game_session.gd" id="12_session"]
+[ext_resource type="Resource" path="res://data/cards/strength.tres" id="c_strength"]
+[ext_resource type="Resource" path="res://data/cards/shield.tres" id="c_shield"]
+[ext_resource type="Resource" path="res://data/cards/heal.tres" id="c_heal"]
+[ext_resource type="Resource" path="res://data/cards/haste.tres" id="c_haste"]
+[ext_resource type="Resource" path="res://data/cards/sneak.tres" id="c_sneak"]
 
 [sub_resource type="Environment" id="Environment_dungeon"]
 background_mode = 1
 ambient_light_source = 2
 ambient_light_color = Color(0.25, 0.22, 0.3, 1)
-ambient_light_energy = 0.03
+ambient_light_energy = 0.1
 tonemap_mode = 2
 ssao_enabled = true
 glow_enabled = true
@@ -37,7 +49,7 @@ hud_label = NodePath("HUD/Label")
 environment = SubResource("Environment_dungeon")
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=1987427591]
-transform = Transform3D(1, 0, 0, 0, 0.9397, 0.342, 0, -0.342, 0.9397, 0, 2.2, 4.5)
+transform = Transform3D(1, 0, 0, 0, 0.894, 0.447, 0, -0.447, 0.894, 0, 2.1, 1.95)
 current = true
 fov = 70.0
 script = ExtResource("2_cam")
@@ -45,41 +57,96 @@ script = ExtResource("2_cam")
 [node name="PostProcess" parent="Camera3D" unique_id=1031233233 instance=ExtResource("4_pp")]
 transform = Transform3D(0.99997795, -0.0066029457, 0.00074706844, 0.006602926, 0.9999781, 2.8401613e-05, -0.0007472397, -2.348423e-05, 0.9999997, 0, 0, 0)
 
+[node name="CameraIntro" type="Node" parent="." unique_id=1203948576 node_paths=PackedStringArray("camera")]
+script = ExtResource("9_intro")
+camera = NodePath("../Camera3D")
+
 [node name="Floor" type="MeshInstance3D" parent="." unique_id=1214414200]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.07254934, -0.08564339, -0.020310402)
 mesh = SubResource("Mesh_floor")
 
 [node name="LampLight" type="OmniLight3D" parent="." unique_id=1406499835]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7602897, 0)
-light_color = Color(1, 0.75, 0.45, 1)
-light_energy = 0.4
-omni_range = 0.8
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.075, 2.7, -0.035)
+light_color = Color(1, 0.72, 0.42, 1)
+light_energy = 0.8
+omni_range = 1.1
+omni_attenuation = 1.5
 
 [node name="GAME JAM" parent="." unique_id=827885588 instance=ExtResource("4_wuq37")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.07525778, 0, -0.035348654)
 
+[node name="Cube_007" parent="GAME JAM" index="6" unique_id=1864835970]
+visible = false
+
+[node name="Plane_002" parent="GAME JAM" index="11" unique_id=1367429837]
+visible = false
+
+[node name="Tiles" parent="." unique_id=1203948575 instance=ExtResource("8_tiles")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.069, 0, 0.028)
+
+[node name="Hero" parent="." unique_id=1203948577 instance=ExtResource("10_hero")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.069, 0, 0.028)
+
+[node name="HexBoard" type="Node3D" parent="." unique_id=1203948578 node_paths=PackedStringArray("tiles", "hero", "camera", "intro")]
+script = ExtResource("11_board")
+tiles = NodePath("../Tiles")
+hero = NodePath("../Hero")
+camera = NodePath("../Camera3D")
+intro = NodePath("../CameraIntro")
+
+[node name="GameSession" type="Node" parent="." unique_id=1203948579 node_paths=PackedStringArray("board")]
+script = ExtResource("12_session")
+board = NodePath("../HexBoard")
+card_pool = Array[Resource]([ExtResource("c_strength"), ExtResource("c_shield"), ExtResource("c_heal"), ExtResource("c_haste"), ExtResource("c_sneak")])
+
+[node name="DealerMask" type="Node3D" parent="." unique_id=1203948571]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.065, -0.238, -1.775)
+
+[node name="Mask" parent="DealerMask" unique_id=1203948572 instance=ExtResource("6_mask")]
+
+[node name="Eyes" parent="DealerMask" unique_id=1203948573 instance=ExtResource("7_eyes")]
+
 [node name="TableSpot" type="SpotLight3D" parent="." unique_id=1445993644]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.051073074, 2.753164, -0.0448457)
-light_color = Color(0.77157766, 0.7011214, 0.55038047, 1)
-light_energy = 7.556
-light_indirect_energy = 0.0
-light_size = 1.02
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.075, 2.65, -0.035)
+light_color = Color(1, 0.8, 0.55, 1)
+light_energy = 2.4
+light_indirect_energy = 0.3
+light_size = 0.05
 shadow_enabled = true
-spot_range = 2.26
-spot_attenuation = 1.51
-spot_angle = 28.87
-spot_angle_attenuation = 1.8660649
+shadow_blur = 1.5
+spot_range = 4.0
+spot_attenuation = 0.45
+spot_angle = 50.0
+spot_angle_attenuation = 1.2
 
 [node name="TableSpot2" type="SpotLight3D" parent="." unique_id=1760360814]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.032141328, 2.6474488, 0.0010774136)
-light_color = Color(0.42603034, 0.32998312, 0.22759017, 1)
-light_energy = 3.545
-light_indirect_energy = 1.634
-light_volumetric_fog_energy = 1.317
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.075, 2.65, -0.035)
+light_color = Color(0.9, 0.6, 0.38, 1)
+light_indirect_energy = 0.5
 shadow_enabled = true
-spot_attenuation = -0.44
-spot_angle = 48.94
-spot_angle_attenuation = 0.0075463816
+spot_attenuation = 1.2
+spot_angle = 72.0
+spot_angle_attenuation = 2.5
+
+[node name="FrontFill" type="SpotLight3D" parent="." unique_id=1938475620]
+transform = Transform3D(1, 0, 0, 0, 0.915, 0.404, 0, -0.404, 0.915, 0, 2.6, 3.4)
+light_color = Color(0.55, 0.5, 0.7, 1)
+light_energy = 0.6
+light_specular = 0.2
+spot_range = 6.0
+spot_attenuation = 0.6
+spot_angle = 30.0
+spot_angle_attenuation = 1.5
+
+[node name="MaskLight" type="SpotLight3D" parent="." unique_id=1203948574]
+transform = Transform3D(1, 0, 0, 0, 0.676, 0.737, 0, -0.737, 0.676, -0.065, 2.6, -0.9)
+light_color = Color(1, 0.78, 0.55, 1)
+light_energy = 0.1
+light_specular = 0.3
+spot_range = 2.2
+spot_attenuation = 0.7
+spot_angle = 16.0
+spot_angle_attenuation = 1.8
 
 [node name="Sun" type="DirectionalLight3D" parent="." unique_id=173978515]
 transform = Transform3D(0.86601907, -0.35356307, 0.3535593, 0, 0.707103, 0.7071106, -0.500011, -0.6123712, 0.61236465, 0, 15.371382, 0)
@@ -105,3 +172,5 @@ offset_bottom = 110.0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
 text = "FPS"
+
+[editable path="GAME JAM"]
