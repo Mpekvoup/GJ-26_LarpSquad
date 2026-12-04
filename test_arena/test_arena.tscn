@@ -1,0 +1,91 @@
+[gd_scene format=3 uid="uid://c3k1gkvi3c4c"]
+
+[ext_resource type="Script" uid="uid://cgh7quclejsb8" path="res://test_arena/yell.gd" id="1_kblb6"]
+[ext_resource type="PackedScene" uid="uid://btqinwxcrmnhp" path="res://dices/dice_4.tscn" id="1_vdvq1"]
+[ext_resource type="PackedScene" uid="uid://1snucmg3bc1g" path="res://dices/dice_8.tscn" id="3_yg307"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_73his"]
+sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+
+[sub_resource type="Sky" id="Sky_vdvq1"]
+sky_material = SubResource("ProceduralSkyMaterial_73his")
+
+[sub_resource type="Environment" id="Environment_kblb6"]
+background_mode = 2
+sky = SubResource("Sky_vdvq1")
+glow_enabled = true
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_67fey"]
+bounce = 0.5
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_l385y"]
+size = Vector3(35, 0.5, 35)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_e31xt"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_l385y"]
+material = SubResource("StandardMaterial3D_e31xt")
+size = Vector3(35, 0.5, 35)
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_kblb6"]
+bounce = 0.35
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_e31xt"]
+size = Vector3(10, 5, 1)
+
+[node name="Node3D" type="Node3D" unique_id=1238768148]
+script = ExtResource("1_kblb6")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=368251670]
+environment = SubResource("Environment_kblb6")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1220581386]
+transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
+shadow_enabled = true
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=318289033]
+transform = Transform3D(-0.9999143, 0.011095299, -0.006945386, 0, 0.53059334, 0.8476264, 0.013089845, 0.84755373, -0.53054786, 0.13322309, 9.67834, -6.9439306)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=1292591420]
+physics_material_override = SubResource("PhysicsMaterial_67fey")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=735835424]
+shape = SubResource("BoxShape3D_l385y")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="StaticBody3D/CollisionShape3D" unique_id=529719759]
+mesh = SubResource("BoxMesh_l385y")
+
+[node name="StaticBody3D2" type="StaticBody3D" parent="." unique_id=119760933]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -5)
+physics_material_override = SubResource("PhysicsMaterial_kblb6")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D2" unique_id=1506722676]
+shape = SubResource("BoxShape3D_e31xt")
+debug_color = Color(0, 0.3203125, 1, 1)
+
+[node name="StaticBody3D4" type="StaticBody3D" parent="." unique_id=1306200091]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5, 2.5, -0.4548974)
+physics_material_override = SubResource("PhysicsMaterial_kblb6")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D4" unique_id=387704043]
+shape = SubResource("BoxShape3D_e31xt")
+debug_color = Color(0, 0.3203125, 1, 1)
+
+[node name="StaticBody3D5" type="StaticBody3D" parent="." unique_id=1063319441]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 4.4847784, 2.5, -0.4548974)
+physics_material_override = SubResource("PhysicsMaterial_kblb6")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D5" unique_id=2032985583]
+shape = SubResource("BoxShape3D_e31xt")
+debug_color = Color(0, 0.3203125, 1, 1)
+
+[node name="Dice4" parent="." unique_id=1331194577 instance=ExtResource("1_vdvq1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4424772, -3.125606)
+gravity_scale = 2.5
+
+[node name="Dice8" parent="." unique_id=937914384 instance=ExtResource("3_yg307")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7740574, 1.4845455, -3.5929232)
+
+[connection signal="roll_finished" from="Dice4" to="." method="_on_dice_4_roll_finished"]
+[connection signal="roll_finished" from="Dice8" to="." method="_on_dice_8_roll_finished"]
