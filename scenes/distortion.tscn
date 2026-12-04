@@ -1,7 +1,9 @@
 [gd_scene format=3 uid="uid://b5lj4ekpuonux"]
 
 [ext_resource type="Script" uid="uid://derumsw3c3xoo" path="res://scripts/debug/shader_sandbox.gd" id="1_sandbox"]
+[ext_resource type="Texture2D" uid="uid://bn2qx38ehsdej" path="res://assets/kenney_particle-pack/PNG (Transparent)/star_05.png" id="2_8fobh"]
 [ext_resource type="Script" uid="uid://dxsrm0glck5a3" path="res://scripts/debug/free_camera.gd" id="2_cam"]
+[ext_resource type="Environment" uid="uid://degrh7gfxj1nc" path="res://Environments/distortion_env.tres" id="3_8fobh"]
 [ext_resource type="Script" uid="uid://d3wpbtv7kbrex" path="res://scripts/debug/torch_flicker.gd" id="3_torch"]
 [ext_resource type="PackedScene" uid="uid://tjtvit0vmwad" path="res://scenes/post_process.tscn" id="4_pp"]
 [ext_resource type="PackedScene" uid="uid://0uc6gkrh4wuo" path="res://assets/models/GAME JAM.fbx" id="4_wuq37"]
@@ -19,19 +21,98 @@
 [ext_resource type="Resource" path="res://data/cards/sneak.tres" id="c_sneak"]
 [ext_resource type="Resource" path="res://data/cards/strength.tres" id="c_strength"]
 
-[sub_resource type="Environment" id="Environment_dungeon"]
-background_mode = 1
-ambient_light_source = 2
-ambient_light_color = Color(0.25, 0.22, 0.3, 1)
-ambient_light_energy = 0.1
-tonemap_mode = 2
-ssao_enabled = true
-glow_enabled = true
-glow_hdr_threshold = 1.5
-fog_enabled = true
-fog_light_color = Color(0.08, 0.07, 0.1, 1)
-fog_light_energy = 0.0
-fog_density = 0.03
+[sub_resource type="Gradient" id="Gradient_piaug"]
+offsets = PackedFloat32Array(0.3, 1)
+colors = PackedColorArray(1, 0.50980395, 0, 1, 1, 0.28235295, 0, 0)
+metadata/_snap_enabled = true
+metadata/_snap_count = 20
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_umwt3"]
+gradient = SubResource("Gradient_piaug")
+
+[sub_resource type="Curve" id="Curve_1yp65"]
+_limits = [0.0, 25.0, 0.0, 1.0]
+_data = [Vector2(0, 10), 0.0, -46.420788, 0, 0, Vector2(0.45000002, 25), 0.0, 0.0, 0, 0, Vector2(0.75, 8.75), 0.0, 0.0, 0, 0, Vector2(1, 1), -5.8993516, 0.0, 0, 0]
+point_count = 4
+metadata/_snap_enabled = true
+metadata/_snap_count = 20
+
+[sub_resource type="CurveTexture" id="CurveTexture_6np0h"]
+curve = SubResource("Curve_1yp65")
+
+[sub_resource type="Curve" id="Curve_tkk6j"]
+_data = [Vector2(0, 0.5), 0.0, 0.0, 0, 0, Vector2(0.5, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.3), 0.0, 0.0, 0, 0]
+point_count = 3
+metadata/_snap_enabled = true
+metadata/_snap_count = 20
+
+[sub_resource type="CurveTexture" id="CurveTexture_xq7q8"]
+curve = SubResource("Curve_tkk6j")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_0bayi"]
+lifetime_randomness = 0.25
+emission_shape = 3
+emission_box_extents = Vector3(1.5, 1, 1.5)
+direction = Vector3(0, 1, 0)
+spread = 0.0
+initial_velocity_min = 0.25
+initial_velocity_max = 0.25
+gravity = Vector3(0, -0.05, 0)
+scale_min = 0.22999999
+scale_max = 0.22999999
+scale_curve = SubResource("CurveTexture_xq7q8")
+color = Color(1, 0.50980395, 0, 1)
+color_ramp = SubResource("GradientTexture1D_umwt3")
+emission_curve = SubResource("CurveTexture_6np0h")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4telk"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("2_8fobh")
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+distance_fade_max_distance = 5.0
+stencil_flags = 2
+stencil_outline_thickness = 0.182
+
+[sub_resource type="QuadMesh" id="QuadMesh_bjef2"]
+material = SubResource("StandardMaterial3D_4telk")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_xau1j"]
+lifetime_randomness = 0.25
+emission_shape = 3
+emission_box_extents = Vector3(1.5, 1, 1.5)
+direction = Vector3(0, 1, 0)
+spread = 0.0
+initial_velocity_min = 0.25
+initial_velocity_max = 0.25
+gravity = Vector3(0, -0.05, 0)
+scale_min = 0.22999999
+scale_max = 0.22999999
+scale_curve = SubResource("CurveTexture_xq7q8")
+color = Color(1, 0.50980395, 0, 1)
+color_ramp = SubResource("GradientTexture1D_umwt3")
+emission_curve = SubResource("CurveTexture_6np0h")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_l385y"]
+lifetime_randomness = 0.25
+emission_shape = 3
+emission_box_extents = Vector3(2.5, 1, 1)
+direction = Vector3(0, 1, 0)
+spread = 0.0
+initial_velocity_min = 0.25
+initial_velocity_max = 0.25
+gravity = Vector3(0, -0.05, 0)
+scale_min = 0.22999999
+scale_max = 0.22999999
+scale_curve = SubResource("CurveTexture_xq7q8")
+color = Color(1, 0.50980395, 0, 1)
+color_ramp = SubResource("GradientTexture1D_umwt3")
+emission_curve = SubResource("CurveTexture_6np0h")
 
 [sub_resource type="StandardMaterial3D" id="Mat_stone"]
 albedo_color = Color(0.42, 0.4, 0.38, 1)
@@ -54,8 +135,34 @@ script = ExtResource("1_sandbox")
 post_process = NodePath("Camera3D/PostProcess")
 hud_label = NodePath("HUD/Label")
 
+[node name="particles" type="Node3D" parent="." unique_id=2145985928]
+
+[node name="fireflies_left" type="GPUParticles3D" parent="particles" unique_id=1431720513]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 1.3, -1.4102194)
+amount = 16
+lifetime = 7.0
+preprocess = 2.0
+process_material = SubResource("ParticleProcessMaterial_0bayi")
+draw_pass_1 = SubResource("QuadMesh_bjef2")
+
+[node name="fireflies_right" type="GPUParticles3D" parent="particles" unique_id=949959495]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 1.291, -1.4092195)
+amount = 16
+lifetime = 7.0
+preprocess = 2.0
+process_material = SubResource("ParticleProcessMaterial_xau1j")
+draw_pass_1 = SubResource("QuadMesh_bjef2")
+
+[node name="fireflies_midle" type="GPUParticles3D" parent="particles" unique_id=1965433317]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.09127998, 1.291, -3.483852)
+amount = 32
+lifetime = 7.0
+preprocess = 2.0
+process_material = SubResource("ParticleProcessMaterial_l385y")
+draw_pass_1 = SubResource("QuadMesh_bjef2")
+
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=548323900]
-environment = SubResource("Environment_dungeon")
+environment = ExtResource("3_8fobh")
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=1987427591]
 transform = Transform3D(1, 0, 0, 0, 0.894, 0.447, 0, -0.447, 0.894, 0, 2.1, 1.95)
@@ -72,6 +179,7 @@ camera = NodePath("../Camera3D")
 
 [node name="Floor" type="MeshInstance3D" parent="." unique_id=1214414200]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.07254934, -0.08564339, -0.020310402)
+visible = false
 mesh = SubResource("Mesh_floor")
 
 [node name="LampLight" type="OmniLight3D" parent="." unique_id=1406499835]
@@ -88,6 +196,18 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.07525778, 0, -0.035348654)
 visible = false
 
 [node name="Plane_002" parent="GAME JAM" index="11" unique_id=1290562096]
+visible = false
+
+[node name="tree01" parent="GAME JAM" index="17" unique_id=179454583]
+visible = false
+
+[node name="tree04" parent="GAME JAM" index="18" unique_id=1939331122]
+visible = false
+
+[node name="treeTall01" parent="GAME JAM" index="19" unique_id=450128861]
+visible = false
+
+[node name="treeTall03" parent="GAME JAM" index="20" unique_id=1622543994]
 visible = false
 
 [node name="Tiles" parent="." unique_id=1203948575 instance=ExtResource("8_tiles")]

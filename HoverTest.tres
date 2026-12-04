@@ -1,6 +1,0 @@
-[gd_resource type="StyleBoxTexture" format=3 uid="uid://c7dqb0k6kl76x"]
-
-[ext_resource type="Texture2D" uid="uid://ccxinpi15jnpn" path="res://assets/kenney_particle-pack/PNG (Transparent)/smoke_04.png" id="1_yfiyu"]
-
-[resource]
-texture = ExtResource("1_yfiyu")
