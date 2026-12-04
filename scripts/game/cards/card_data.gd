@@ -8,7 +8,7 @@ enum Effect {
 	SHIELD,    ## +value к защите на следующий бой.
 	HEAL,      ## +value здоровья.
 	HASTE,     ## Следующий шаг — до value гексов, промежуточные тайлы пропускаются.
-	SNEAK,     ## Следующий тайл с врагами проходится без боя (и без награды).
+	SNEAK,     ## value шагов можно проходить гексы врагов без боя; в бою — побег с арены.
 }
 
 enum Rarity { COMMON, RARE }
@@ -21,7 +21,7 @@ enum Rarity { COMMON, RARE }
 @export var rarity: Rarity = Rarity.COMMON
 ## Цвет рубашки заглушки.
 @export var color := Color(0.4, 0.4, 0.4)
-## Арт карты (пока пусто — рисуется заглушка).
+## Арт карты на всю карту (картинки в data/cards/card_tex/). Пусто — рисуется заглушка.
 @export var art: Texture2D
 
 

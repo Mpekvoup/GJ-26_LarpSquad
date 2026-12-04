@@ -1,6 +1,7 @@
-[gd_resource type="Resource" format=3]
+[gd_resource type="Resource" format=3 uid="uid://dgxerjwlwwvka"]
 
-[ext_resource type="Script" path="res://scripts/game/cards/card_data.gd" id="1_card"]
+[ext_resource type="Script" uid="uid://db58ne5o1qvbl" path="res://scripts/game/cards/card_data.gd" id="1_card"]
+[ext_resource type="Texture2D" uid="uid://cqdj8026eg4i8" path="res://data/cards/card_tex/24289643-07F9-42EA-BE0E-368B007EE45C.png" id="2_art"]
 
 [resource]
 script = ExtResource("1_card")
@@ -10,3 +11,4 @@ effect = 3
 value = 2
 rarity = 1
 color = Color(0.62, 0.5, 0.12, 1)
+art = ExtResource("2_art")

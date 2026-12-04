@@ -1,12 +1,13 @@
-[gd_resource type="Resource" format=3]
+[gd_resource type="Resource" format=3 uid="uid://uoglp7oroabd"]
 
-[ext_resource type="Script" path="res://scripts/game/cards/card_data.gd" id="1_card"]
+[ext_resource type="Script" uid="uid://db58ne5o1qvbl" path="res://scripts/game/cards/card_data.gd" id="1_card"]
+[ext_resource type="Texture2D" uid="uid://bjskm2cusudpq" path="res://data/cards/card_tex/DDC4552D-9333-4B4C-85F5-3A5300BF0999.png" id="2_art"]
 
 [resource]
 script = ExtResource("1_card")
 title = "Sneak"
-description = "Pass the next enemy tile without a fight"
+description = "50% chance: slip through a monster's hex, or flee from a battle"
 effect = 4
-value = 1
 rarity = 1
 color = Color(0.36, 0.2, 0.48, 1)
+art = ExtResource("2_art")

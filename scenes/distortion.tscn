@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://b5lj4ekpuonux"]
 
 [ext_resource type="Script" uid="uid://derumsw3c3xoo" path="res://scripts/debug/shader_sandbox.gd" id="1_sandbox"]
-[ext_resource type="Script" uid="uid://dxsrm0glck5a3" path="res://scripts/debug/free_camera.gd" id="2_cam"]
+[ext_resource type="Script" uid="uid://cp6qfd5r31wnm" path="res://scripts/game/table_camera.gd" id="2_cam"]
 [ext_resource type="Script" uid="uid://d3wpbtv7kbrex" path="res://scripts/debug/torch_flicker.gd" id="3_torch"]
 [ext_resource type="PackedScene" uid="uid://tjtvit0vmwad" path="res://scenes/post_process.tscn" id="4_pp"]
 [ext_resource type="PackedScene" uid="uid://0uc6gkrh4wuo" path="res://assets/models/GAME JAM.fbx" id="4_wuq37"]
@@ -10,13 +10,17 @@
 [ext_resource type="PackedScene" uid="uid://cgiiagetcvitl" path="res://assets/models/tiles/tiles.fbx" id="8_tiles"]
 [ext_resource type="Script" uid="uid://ce5qo4v021hu3" path="res://scripts/game/camera_intro.gd" id="9_intro"]
 [ext_resource type="PackedScene" uid="uid://x2pp6rsn13ys" path="res://assets/models/hero/hero.fbx" id="10_hero"]
-[ext_resource type="Script" path="res://scripts/game/hex_board.gd" id="11_board"]
-[ext_resource type="Script" path="res://scripts/game/game_session.gd" id="12_session"]
-[ext_resource type="Resource" path="res://data/cards/strength.tres" id="c_strength"]
-[ext_resource type="Resource" path="res://data/cards/shield.tres" id="c_shield"]
-[ext_resource type="Resource" path="res://data/cards/heal.tres" id="c_heal"]
+[ext_resource type="Script" uid="uid://bywy471xg4nio" path="res://scripts/game/hex_board.gd" id="11_board"]
+[ext_resource type="Script" uid="uid://r053o05snkpb" path="res://scripts/game/game_session.gd" id="12_session"]
+[ext_resource type="Script" uid="uid://bicc8vhcvoi8n" path="res://scripts/ui/dm_dialogue.gd" id="13_dialogue"]
+[ext_resource type="Script" uid="uid://b5e55c4mod4q4" path="res://scripts/game/candles.gd" id="14_candles"]
+[ext_resource type="Script" uid="uid://bbyouamcbsovr" path="res://scripts/game/dm_idle.gd" id="16_dm"]
+[ext_resource type="Script" uid="uid://dq8c80lwrdq45" path="res://scripts/game/battle_manager.gd" id="17_battle"]
 [ext_resource type="Resource" path="res://data/cards/haste.tres" id="c_haste"]
+[ext_resource type="Resource" path="res://data/cards/heal.tres" id="c_heal"]
+[ext_resource type="Resource" path="res://data/cards/shield.tres" id="c_shield"]
 [ext_resource type="Resource" path="res://data/cards/sneak.tres" id="c_sneak"]
+[ext_resource type="Resource" path="res://data/cards/strength.tres" id="c_strength"]
 
 [sub_resource type="Environment" id="Environment_dungeon"]
 background_mode = 1
@@ -81,26 +85,70 @@ visible = false
 [node name="Plane_002" parent="GAME JAM" index="11" unique_id=1367429837]
 visible = false
 
+[node name="tree01" parent="GAME JAM" index="17" unique_id=1170230438]
+visible = false
+
+[node name="leaf_3" parent="GAME JAM/tree01" index="0" unique_id=938658050]
+visible = false
+
+[node name="tree04" parent="GAME JAM" index="18" unique_id=2011499953]
+visible = false
+
+[node name="treeTall01" parent="GAME JAM" index="19" unique_id=869853114]
+visible = false
+
+[node name="leaf_4_001" parent="GAME JAM/treeTall01" index="0" unique_id=586886775]
+visible = false
+
+[node name="treeTall03" parent="GAME JAM" index="20" unique_id=752346103]
+visible = false
+
+[node name="bark" parent="GAME JAM/treeTall03" index="0" unique_id=1256538587]
+transform = Transform3D(0.34193626, 4.4287073e-16, 0.9397231, 0, 0.9999999, 1.7763568e-15, -0.9397231, -7.1054274e-15, 0.34193626, 55.69645, 6.4462166, 7.210351)
+visible = false
+
 [node name="Tiles" parent="." unique_id=1203948575 instance=ExtResource("8_tiles")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.069, 0, 0.028)
 
 [node name="Hero" parent="." unique_id=1203948577 instance=ExtResource("10_hero")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.069, 0, 0.028)
 
-[node name="HexBoard" type="Node3D" parent="." unique_id=1203948578 node_paths=PackedStringArray("tiles", "hero", "camera", "intro")]
+[node name="HexBoard" type="Node3D" parent="." unique_id=1203948578 node_paths=PackedStringArray("tiles", "hero", "camera", "intro", "dialogue", "weathervane_arrow")]
 script = ExtResource("11_board")
 tiles = NodePath("../Tiles")
 hero = NodePath("../Hero")
 camera = NodePath("../Camera3D")
 intro = NodePath("../CameraIntro")
+dialogue = NodePath("../Dialogue")
+weathervane_arrow = NodePath("../GAME JAM/Sphere")
+weathervane_parts = Array[NodePath]([NodePath("../GAME JAM/Cube_001"), NodePath("../GAME JAM/Text_001")])
 
-[node name="GameSession" type="Node" parent="." unique_id=1203948579 node_paths=PackedStringArray("board")]
+[node name="BattleManager" type="Node3D" parent="." unique_id=1203948582 node_paths=PackedStringArray("board", "session", "camera")]
+script = ExtResource("17_battle")
+board = NodePath("../HexBoard")
+session = NodePath("../GameSession")
+camera = NodePath("../Camera3D")
+
+[node name="GameSession" type="Node" parent="." unique_id=1203948579 node_paths=PackedStringArray("board", "battle", "dialogue")]
 script = ExtResource("12_session")
 board = NodePath("../HexBoard")
+battle = NodePath("../BattleManager")
+dialogue = NodePath("../Dialogue")
 card_pool = Array[Resource]([ExtResource("c_strength"), ExtResource("c_shield"), ExtResource("c_heal"), ExtResource("c_haste"), ExtResource("c_sneak")])
+max_hp = 20
 
-[node name="DealerMask" type="Node3D" parent="." unique_id=1203948571]
+[node name="Dialogue" type="CanvasLayer" parent="." unique_id=1203948580 node_paths=PackedStringArray("speaker_target")]
+script = ExtResource("13_dialogue")
+speaker_target = NodePath("../DealerMask")
+
+[node name="Candles" type="Node3D" parent="." unique_id=1203948581]
+script = ExtResource("14_candles")
+candle_meshes = Array[NodePath]([NodePath("../GAME JAM/Circle_001"), NodePath("../GAME JAM/Circle_002"), NodePath("../GAME JAM/Cylinder_001"), NodePath("../GAME JAM/Cylinder_003")])
+
+[node name="DealerMask" type="Node3D" parent="." unique_id=1203948571 node_paths=PackedStringArray("eyes")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.065, -0.238, -1.775)
+script = ExtResource("16_dm")
+eyes = NodePath("Eyes")
 
 [node name="Mask" parent="DealerMask" unique_id=1203948572 instance=ExtResource("6_mask")]
 

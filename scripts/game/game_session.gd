@@ -2,18 +2,21 @@ extends Node
 ## Партия игрока: здоровье, рука карт, баффы, награды за тайлы и временный бой.
 ## Слушает гексовое поле (HexBoard) и управляет рукой карт (card_hand.gd).
 ##
-## Бой — ЗАГЛУШКА до нормальной боевой системы: решается сразу при входе на тайл.
-##   У врага HP = 2 + 2*сила, урон за раунд = сила. Герой бьёт первым.
-##   Раундов = ceil(HP врага / атака); враг успевает ударить (раундов - 1) раз,
-##   каждый удар уменьшается на защиту. Баффы атаки/защиты сгорают после боя.
+## Бой ведёт BattleManager (battle_manager.gd) на отдельной арене: сюда приходит
+## только встреча с треугольником, урон по герою и награда за каждую группу.
+## Баффы атаки/защиты держатся весь бой и сгорают после него.
 ##
 ## Награды — тоже заглушка до бросков костей: шанс редкой карты растёт со сложностью.
 
 const CardData = preload("res://scripts/game/cards/card_data.gd")
 const CardHand = preload("res://scripts/ui/card_hand.gd")
-const ENEMY_NAMES := ["", "Slimes", "Wolves", "Goblins"]
+const DmDialogue = preload("res://scripts/ui/dm_dialogue.gd")
 
 @export var board: Node3D
+## Бой на арене (battle_manager.gd).
+@export var battle: Node3D
+## Реплики DM сверху экрана; если не назначено — создаётся само.
+@export var dialogue: CanvasLayer
 ## Все карты, которые могут выпасть.
 @export var card_pool: Array[Resource] = []
 
@@ -24,8 +27,6 @@ const ENEMY_NAMES := ["", "Slimes", "Wolves", "Goblins"]
 @export var start_hand := 3
 
 @export_group("Rewards")
-## Шанс найти потерянную карту на пустом тайле.
-@export_range(0.0, 1.0) var lost_card_chance := 0.25
 ## Шанс, что награда за врагов будет редкой, для силы 1 / 2 / 3.
 @export var rare_chance_by_strength := PackedFloat32Array([0.15, 0.35, 0.55])
 @export var treasure_cards := 2
@@ -35,13 +36,10 @@ var hp := 12
 var hand: Array = []
 var attack_bonus := 0
 var defense_bonus := 0
-var sneak := false
 
 var _rng := RandomNumberGenerator.new()
 var _hand_ui: CardHand
 var _stats: Label
-var _message: Label
-var _message_tween: Tween
 var _skip_next_tile := false
 var _dead := false
 
@@ -54,8 +52,12 @@ func _ready() -> void:
 		push_error("GameSession: не назначено поле (board)")
 		return
 	board.tile_entered.connect(_on_tile_entered)
+	board.enemy_encountered.connect(_resolve_enemy)
 	board.level_started.connect(_on_level_started)
 	board.move_finished.connect(_refresh_ui)
+	if battle:
+		battle.group_defeated.connect(_on_group_defeated)
+		battle.battle_finished.connect(_on_battle_finished)
 	# Стартовая рука — разные обычные карты, без повторов.
 	var commons := card_pool.filter(func(c): return c.rarity == CardData.Rarity.COMMON)
 	commons.shuffle()
@@ -67,41 +69,49 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	# Карты активны, только когда игрок может ходить.
 	if _hand_ui and board:
-		_hand_ui.set_enabled(not _dead and not board.is_busy())
+		var free: bool = battle.awaiting_input() if _in_battle() else not board.is_busy()
+		_hand_ui.set_enabled(not _dead and free)
 
 
 # ---------------------------------------------------------------- карты
 
+## Разыгрывание карты молча: эффект виден по статам справа сверху.
+## Сообщение — только если карту сейчас сыграть нельзя.
 func play_card(index: int) -> void:
-	if _dead or board.is_busy() or index < 0 or index >= hand.size():
+	if _dead or index < 0 or index >= hand.size():
+		return
+	if (_in_battle() and not battle.awaiting_input()) or (not _in_battle() and board.is_busy()):
 		return
 	var card: CardData = hand[index]
+	if _in_battle() and card.effect == CardData.Effect.HASTE:
+		_show("Not in the middle of a fight")
+		return
 	match card.effect:
 		CardData.Effect.STRENGTH:
 			attack_bonus += card.value
-			_show("Strength: +%d attack in the next fight" % card.value)
 		CardData.Effect.SHIELD:
 			defense_bonus += card.value
-			_show("Shield: +%d defense in the next fight" % card.value)
 		CardData.Effect.HEAL:
 			if hp >= max_hp:
 				_show("HP is already full")
 				return
-			var before := hp
 			hp = mini(max_hp, hp + card.value)
-			_show("Healed %d HP" % (hp - before))
 		CardData.Effect.HASTE:
 			if board.move_range > 1:
 				_show("Haste is already active")
 				return
 			board.set_move_range(card.value)
-			_show("Haste: your next step reaches %d hexes" % card.value)
 		CardData.Effect.SNEAK:
-			if sneak:
-				_show("Sneak is already active")
+			if _in_battle():
+				# В бою Sneak — попытка побега с арены (50 на 50); карта тратится в любом случае.
+				hand.remove_at(index)
+				battle.try_escape()
+				_refresh_ui()
 				return
-			sneak = true
-			_show("Sneak: the next enemy tile is passed without a fight")
+			if board.hidden_steps > 0:
+				_show("You are already hidden")
+				return
+			board.set_hidden(card.value)
 	hand.remove_at(index)
 	_refresh_ui()
 
@@ -160,11 +170,6 @@ func _on_tile_entered(tile: Dictionary, first_time: bool) -> void:
 		_refresh_ui()
 		return
 	match tile.type:
-		board.TileType.EMPTY:
-			if _rng.randf() < lost_card_chance:
-				_show("Found a lost card!  " + _give_cards(1, 0.0))
-		board.TileType.ENEMY:
-			_resolve_enemies(tile)
 		board.TileType.TREASURE:
 			_show("Treasure!  " + _give_cards(treasure_cards, treasure_rare_chance))
 		board.TileType.EXIT:
@@ -172,34 +177,53 @@ func _on_tile_entered(tile: Dictionary, first_time: bool) -> void:
 	_refresh_ui()
 
 
-func _resolve_enemies(tile: Dictionary) -> void:
-	var s: int = clampi(tile.difficulty, 1, 3)
-	var enemy_name: String = ENEMY_NAMES[s]
-	if sneak:
-		sneak = false
-		_show("Snuck past the %s" % enemy_name.to_lower())
+## Встреча с треугольником — в бой (или в очередь уже идущего боя).
+func _resolve_enemy(enemy: Dictionary) -> void:
+	if _dead:
 		return
-	var enemy_hp := 2 + 2 * s
-	var atk := base_attack + attack_bonus
-	var rounds := ceili(float(enemy_hp) / float(atk))
-	var hit := maxi(0, s - defense_bonus)
-	var damage := (rounds - 1) * hit
+	battle.register(enemy)
+
+
+func _in_battle() -> bool:
+	return battle != null and battle.active
+
+
+func _on_group_defeated(group: Dictionary) -> void:
+	var s: int = group.strength
+	var rare: float = rare_chance_by_strength[s - 1] if s - 1 < rare_chance_by_strength.size() else 0.5
+	_show("The %s are beaten.  %s" % [str(group.name).to_lower(), _give_cards(1, rare)])
+	_refresh_ui()
+
+
+func _on_battle_finished() -> void:
 	attack_bonus = 0
 	defense_bonus = 0
-	hp -= damage
-	if hp <= 0:
-		hp = 0
-		_die(enemy_name)
+	_refresh_ui()
+
+
+## Для BattleManager.
+func attack() -> int:
+	return base_attack + attack_bonus
+
+
+func is_dead() -> bool:
+	return _dead
+
+
+func take_damage(amount: int) -> void:
+	if _dead or amount <= 0:
 		return
-	var rare: float = rare_chance_by_strength[s - 1] if s - 1 < rare_chance_by_strength.size() else 0.5
-	var reward := _give_cards(1, rare)
-	_show("Beat the %s (strength %d), took %d damage.  %s" % [enemy_name.to_lower(), s, damage, reward])
+	hp = maxi(0, hp - amount)
+	if hp <= 0:
+		_die("monsters")
+		return
+	_refresh_ui()
 
 
 func _die(enemy_name: String) -> void:
 	_dead = true
 	board.set_input_locked(true)
-	_show("The %s got you. The Dungeon Master laughs..." % enemy_name.to_lower(), 4.0)
+	_show("The %s got you. The Dungeon Master laughs..." % enemy_name, 4.0)
 	_refresh_ui()
 	await get_tree().create_timer(3.0).timeout
 	get_tree().reload_current_scene()
@@ -212,9 +236,18 @@ func _build_ui() -> void:
 	layer.layer = 10
 	add_child(layer)
 
+	# 3D-карты висят на камере: всегда в кадре, и на них действует постобработка.
 	_hand_ui = CardHand.new()
-	layer.add_child(_hand_ui)
 	_hand_ui.card_clicked.connect(play_card)
+	var cam: Camera3D = board.camera if board else get_viewport().get_camera_3d()
+	_hand_ui.camera = cam
+	cam.add_child.call_deferred(_hand_ui)
+	# Карты раздаются, когда камера закончила подлёт к столу.
+	var intro: Node = board.intro if board else null
+	if intro and intro.get("enabled") and intro.has_signal("finished"):
+		intro.connect("finished", _hand_ui.deal, CONNECT_ONE_SHOT)
+	else:
+		_hand_ui.deal.call_deferred()
 
 	_stats = Label.new()
 	_stats.anchor_left = 1.0
@@ -226,17 +259,9 @@ func _build_ui() -> void:
 	_style_label(_stats, 18)
 	layer.add_child(_stats)
 
-	_message = Label.new()
-	_message.anchor_left = 0.5
-	_message.anchor_right = 0.5
-	_message.offset_left = -360
-	_message.offset_right = 360
-	_message.offset_top = 128
-	_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_message.modulate.a = 0.0
-	_style_label(_message, 20)
-	layer.add_child(_message)
+	if dialogue == null:
+		dialogue = DmDialogue.new()
+		add_child(dialogue)
 
 
 func _style_label(l: Label, size: int) -> void:
@@ -260,19 +285,14 @@ func _refresh_ui() -> void:
 		var flags: Array[String] = []
 		if board and board.move_range > 1:
 			flags.append("Haste %d" % board.move_range)
-		if sneak:
-			flags.append("Sneak")
+		if board and board.hidden_steps > 0:
+			flags.append("Hidden")
 		if not flags.is_empty():
 			lines.append("  ·  ".join(flags))
 		lines.append("Cards %d / %d" % [hand.size(), hand_limit])
 		_stats.text = "\n".join(lines)
 
 
+## Сообщение игроку — репликой DM сверху экрана.
 func _show(text: String, time := 2.6) -> void:
-	_message.text = text
-	if _message_tween:
-		_message_tween.kill()
-	_message.modulate.a = 1.0
-	_message_tween = create_tween()
-	_message_tween.tween_interval(time)
-	_message_tween.tween_property(_message, "modulate:a", 0.0, 0.6)
+	dialogue.say(text, time)

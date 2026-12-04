@@ -1,6 +1,7 @@
-[gd_resource type="Resource" format=3]
+[gd_resource type="Resource" format=3 uid="uid://5v4npedpwp7w"]
 
-[ext_resource type="Script" path="res://scripts/game/cards/card_data.gd" id="1_card"]
+[ext_resource type="Script" uid="uid://db58ne5o1qvbl" path="res://scripts/game/cards/card_data.gd" id="1_card"]
+[ext_resource type="Texture2D" uid="uid://b7aanahd5t1pk" path="res://data/cards/card_tex/0B77F580-84CD-42D2-9185-5D721918620A.png" id="2_art"]
 
 [resource]
 script = ExtResource("1_card")
@@ -8,5 +9,5 @@ title = "Shield"
 description = "+{v} defense in the next fight"
 effect = 1
 value = 2
-rarity = 0
 color = Color(0.2, 0.3, 0.48, 1)
+art = ExtResource("2_art")
