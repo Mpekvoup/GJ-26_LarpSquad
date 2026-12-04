@@ -16,6 +16,7 @@
 [ext_resource type="Script" uid="uid://b5e55c4mod4q4" path="res://scripts/game/candles.gd" id="14_candles"]
 [ext_resource type="Script" uid="uid://bbyouamcbsovr" path="res://scripts/game/dm_idle.gd" id="16_dm"]
 [ext_resource type="Script" uid="uid://dq8c80lwrdq45" path="res://scripts/game/battle_manager.gd" id="17_battle"]
+[ext_resource type="Script" uid="uid://d1rl7gptlb3by" path="res://StsartMenu/film_grain.gd" id="18_yfffm"]
 [ext_resource type="Resource" path="res://data/cards/haste.tres" id="c_haste"]
 [ext_resource type="Resource" path="res://data/cards/heal.tres" id="c_heal"]
 [ext_resource type="Resource" path="res://data/cards/shield.tres" id="c_shield"]
@@ -43,6 +44,14 @@ roughness = 0.9
 [sub_resource type="BoxMesh" id="Mesh_floor"]
 material = SubResource("Mat_stone")
 size = Vector3(20, 0.2, 20)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_e31xt"]
+frequency = 0.2
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_piaug"]
+width = 1920
+height = 1080
+noise = SubResource("FastNoiseLite_e31xt")
 
 [node name="ShaderSandbox" type="Node3D" unique_id=1094380823 node_paths=PackedStringArray("post_process", "hud_label")]
 script = ExtResource("1_sandbox")
@@ -79,10 +88,10 @@ omni_attenuation = 1.5
 [node name="GAME JAM" parent="." unique_id=827885588 instance=ExtResource("4_wuq37")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.07525778, 0, -0.035348654)
 
-[node name="Cube_007" parent="GAME JAM" index="6" unique_id=1864835970]
+[node name="Cube_007" parent="GAME JAM" index="6" unique_id=1154177838]
 visible = false
 
-[node name="Plane_002" parent="GAME JAM" index="11" unique_id=1367429837]
+[node name="Plane_002" parent="GAME JAM" index="11" unique_id=1290562096]
 visible = false
 
 [node name="tree01" parent="GAME JAM" index="17" unique_id=1170230438]
@@ -211,6 +220,13 @@ shadow_enabled = true
 script = ExtResource("3_torch")
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1744921790]
+
+[node name="TextureRect" type="TextureRect" parent="HUD" unique_id=513591996]
+modulate = Color(1, 1, 1, 0.05882353)
+offset_right = 1920.0
+offset_bottom = 1080.0
+texture = SubResource("NoiseTexture2D_piaug")
+script = ExtResource("18_yfffm")
 
 [node name="Label" type="Label" parent="HUD" unique_id=1537206597]
 offset_left = 12.0

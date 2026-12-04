@@ -24,7 +24,7 @@ var _music: AudioStreamPlayer
 func _ready() -> void:
 	_start_button.pressed.connect(_on_start_pressed)
 	_quit_button.pressed.connect(_on_quit_pressed)
-	_start_button.grab_focus()
+	#_start_button.grab_focus()
 
 	# Музыка лежит в сцене меню (узел MenuMusic) — плавно поднимаем громкость.
 	var scene := get_tree().current_scene
