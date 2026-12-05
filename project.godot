@@ -10,7 +10,7 @@ config_version=5
 
 [application]
 
-config/name="DungeonGame"
+config/name="Die By Tile"
 run/main_scene="uid://ebcdl283tr10"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
