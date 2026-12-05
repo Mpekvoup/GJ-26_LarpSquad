@@ -14,17 +14,25 @@ extends Control
 ## За сколько секунд музыка меню плавно появляется при запуске.
 @export var music_fade_in := 1.5
 
+## Название игры над кнопками (title card).
+@export var game_title := "Die By Tile"
+@export var title_font_size := 104
+@export var title_color := Color(1.0, 0.84, 0.55)
+
 @onready var _start_button: Button = $MarginContainer/VBoxContainer/StartGame
 @onready var _quit_button: Button = $MarginContainer/VBoxContainer/QuitGame
 
 var _transitioning := false
 var _music: AudioStreamPlayer
+var _title: Label
+var _title_t := 0.0
 
 
 func _ready() -> void:
 	_start_button.pressed.connect(_on_start_pressed)
 	_quit_button.pressed.connect(_on_quit_pressed)
 	#_start_button.grab_focus()
+	_build_title()
 
 	# Музыка лежит в сцене меню (узел MenuMusic) — плавно поднимаем громкость.
 	var scene := get_tree().current_scene
@@ -88,6 +96,40 @@ func _on_start_pressed() -> void:
 	# Меню сейчас удалится вместе со старой сценой, поэтому шторку убирает таймер дерева:
 	# к этому моменту в новой сцене уже стоит своя чёрная шторка.
 	tree.create_timer(0.2).timeout.connect(layer.queue_free)
+
+
+## Title card: крупное название над кнопками, плавно проявляется при запуске
+## и чуть «дышит» светом, как от костра.
+func _build_title() -> void:
+	_title = Label.new()
+	_title.name = "Title"
+	_title.text = game_title
+	_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sf := SystemFont.new()
+	sf.font_names = PackedStringArray(["Palatino Linotype", "Constantia", "Georgia", "Times New Roman", "serif"])
+	sf.font_weight = 700
+	_title.add_theme_font_override("font", sf)
+	_title.add_theme_font_size_override("font_size", title_font_size)
+	_title.add_theme_color_override("font_color", title_color)
+	_title.add_theme_color_override("font_outline_color", Color(0.06, 0.03, 0.02))
+	_title.add_theme_constant_override("outline_size", 18)
+	_title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.75))
+	_title.add_theme_constant_override("shadow_offset_x", 5)
+	_title.add_theme_constant_override("shadow_offset_y", 7)
+	var box := $MarginContainer/VBoxContainer
+	box.add_child(_title)
+	box.move_child(_title, 0)
+	_title.modulate.a = 0.0
+	create_tween().tween_property(_title, "modulate:a", 1.0, 1.6) 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT).set_delay(0.3)
+
+
+func _process(delta: float) -> void:
+	if _title == null:
+		return
+	# Лёгкое мерцание, как от огня костра.
+	_title_t += delta
+	var f := 0.93 + 0.05 * sin(_title_t * 2.1) + 0.02 * sin(_title_t * 7.3)
+	_title.self_modulate = Color(f, f * 0.98, f * 0.95)
 
 
 func _on_quit_pressed() -> void:
