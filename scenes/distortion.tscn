@@ -1,0 +1,385 @@
+[gd_scene format=3 uid="uid://b5lj4ekpuonux"]
+
+[ext_resource type="Script" uid="uid://derumsw3c3xoo" path="res://scripts/debug/shader_sandbox.gd" id="1_sandbox"]
+[ext_resource type="Texture2D" uid="uid://bn2qx38ehsdej" path="res://assets/kenney_particle-pack/PNG (Transparent)/star_05.png" id="2_8fobh"]
+[ext_resource type="Script" uid="uid://cp6qfd5r31wnm" path="res://scripts/game/table_camera.gd" id="2_cam"]
+[ext_resource type="Script" uid="uid://d3wpbtv7kbrex" path="res://scripts/debug/torch_flicker.gd" id="3_torch"]
+[ext_resource type="PackedScene" uid="uid://tjtvit0vmwad" path="res://scenes/post_process.tscn" id="4_pp"]
+[ext_resource type="PackedScene" uid="uid://0uc6gkrh4wuo" path="res://assets/models/GAME JAM.fbx" id="4_wuq37"]
+[ext_resource type="PackedScene" uid="uid://daafw8oxepiob" path="res://assets/models/mask/mask.fbx" id="6_mask"]
+[ext_resource type="PackedScene" uid="uid://dophmf08ofxs" path="res://assets/models/mask/eyes.fbx" id="7_eyes"]
+[ext_resource type="PackedScene" uid="uid://cgiiagetcvitl" path="res://assets/models/tiles/tiles.fbx" id="8_tiles"]
+[ext_resource type="Script" uid="uid://ce5qo4v021hu3" path="res://scripts/game/camera_intro.gd" id="9_intro"]
+[ext_resource type="PackedScene" uid="uid://x2pp6rsn13ys" path="res://assets/models/hero/hero.fbx" id="10_hero"]
+[ext_resource type="Script" uid="uid://bywy471xg4nio" path="res://scripts/game/hex_board.gd" id="11_board"]
+[ext_resource type="Script" uid="uid://r053o05snkpb" path="res://scripts/game/game_session.gd" id="12_session"]
+[ext_resource type="Script" uid="uid://bicc8vhcvoi8n" path="res://scripts/ui/dm_dialogue.gd" id="13_dialogue"]
+[ext_resource type="Script" uid="uid://b5e55c4mod4q4" path="res://scripts/game/candles.gd" id="14_candles"]
+[ext_resource type="Script" uid="uid://bbyouamcbsovr" path="res://scripts/game/dm_idle.gd" id="16_dm"]
+[ext_resource type="Script" uid="uid://dq8c80lwrdq45" path="res://scripts/game/battle_manager.gd" id="17_battle"]
+[ext_resource type="Script" uid="uid://d1rl7gptlb3by" path="res://StsartMenu/film_grain.gd" id="18_yfffm"]
+[ext_resource type="PackedScene" uid="uid://d1yclb6sffkdb" path="res://assets/models/dices/DICE.glb" id="19_dice"]
+[ext_resource type="Material" path="res://assets/models/dices/dice_mat.tres" id="19_dice_mat"]
+[ext_resource type="Script" uid="uid://cvpx34c0fqrdh" path="res://scripts/game/heart_gauge.gd" id="21_heart"]
+[ext_resource type="AudioStream" uid="uid://bo2cjnynoqgup" path="res://assets/audio/u_kd8rp665k9-sans-voice-298734.mp3" id="29_ssx2b"]
+[ext_resource type="Resource" uid="uid://bcdt7fgyl3bcf" path="res://data/cards/dodge.tres" id="c_dodge"]
+[ext_resource type="Resource" uid="uid://p8bx321li3yn" path="res://data/cards/fireball.tres" id="c_fireball"]
+[ext_resource type="Resource" uid="uid://dgxerjwlwwvka" path="res://data/cards/haste.tres" id="c_haste"]
+[ext_resource type="Resource" uid="uid://dn5l5d161k4cb" path="res://data/cards/heal.tres" id="c_heal"]
+[ext_resource type="Resource" path="res://data/cards/insight.tres" id="c_insight"]
+[ext_resource type="Resource" uid="uid://bqbfvouk1ty8i" path="res://data/cards/ricochet.tres" id="c_ricochet"]
+[ext_resource type="Resource" uid="uid://5v4npedpwp7w" path="res://data/cards/shield.tres" id="c_shield"]
+[ext_resource type="Resource" uid="uid://uoglp7oroabd" path="res://data/cards/sneak.tres" id="c_sneak"]
+[ext_resource type="Resource" uid="uid://chjnqbe515bxl" path="res://data/cards/sword.tres" id="c_strength"]
+
+[sub_resource type="Gradient" id="Gradient_piaug"]
+offsets = PackedFloat32Array(0.3, 1)
+colors = PackedColorArray(1, 0.50980395, 0, 1, 1, 0.28235295, 0, 0)
+metadata/_snap_enabled = true
+metadata/_snap_count = 20
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_umwt3"]
+gradient = SubResource("Gradient_piaug")
+
+[sub_resource type="Curve" id="Curve_1yp65"]
+_limits = [0.0, 25.0, 0.0, 1.0]
+_data = [Vector2(0, 10), 0.0, -46.420788, 0, 0, Vector2(0.45000002, 25), 0.0, 0.0, 0, 0, Vector2(0.75, 8.75), 0.0, 0.0, 0, 0, Vector2(1, 1), -5.8993516, 0.0, 0, 0]
+point_count = 4
+metadata/_snap_enabled = true
+metadata/_snap_count = 20
+
+[sub_resource type="CurveTexture" id="CurveTexture_6np0h"]
+curve = SubResource("Curve_1yp65")
+
+[sub_resource type="Curve" id="Curve_tkk6j"]
+_data = [Vector2(0, 0.5), 0.0, 0.0, 0, 0, Vector2(0.5, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.3), 0.0, 0.0, 0, 0]
+point_count = 3
+metadata/_snap_enabled = true
+metadata/_snap_count = 20
+
+[sub_resource type="CurveTexture" id="CurveTexture_xq7q8"]
+curve = SubResource("Curve_tkk6j")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_0bayi"]
+lifetime_randomness = 0.25
+emission_shape = 3
+emission_box_extents = Vector3(1.5, 1, 1.5)
+direction = Vector3(0, 1, 0)
+spread = 0.0
+initial_velocity_min = 0.25
+initial_velocity_max = 0.25
+gravity = Vector3(0, -0.05, 0)
+scale_min = 0.17999999
+scale_max = 0.17999999
+scale_curve = SubResource("CurveTexture_xq7q8")
+color = Color(1, 0.50980395, 0, 1)
+color_ramp = SubResource("GradientTexture1D_umwt3")
+emission_curve = SubResource("CurveTexture_6np0h")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4telk"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("2_8fobh")
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+distance_fade_max_distance = 5.0
+stencil_flags = 2
+stencil_outline_thickness = 0.182
+
+[sub_resource type="QuadMesh" id="QuadMesh_bjef2"]
+material = SubResource("StandardMaterial3D_4telk")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_xau1j"]
+lifetime_randomness = 0.25
+emission_shape = 3
+emission_box_extents = Vector3(1.5, 1, 1.5)
+direction = Vector3(0, 1, 0)
+spread = 0.0
+initial_velocity_min = 0.25
+initial_velocity_max = 0.25
+gravity = Vector3(0, -0.05, 0)
+scale_min = 0.17999999
+scale_max = 0.17999999
+scale_curve = SubResource("CurveTexture_xq7q8")
+color = Color(1, 0.50980395, 0, 1)
+color_ramp = SubResource("GradientTexture1D_umwt3")
+emission_curve = SubResource("CurveTexture_6np0h")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_l385y"]
+lifetime_randomness = 0.25
+emission_shape = 3
+emission_box_extents = Vector3(2.5, 1, 1)
+direction = Vector3(0, 1, 0)
+spread = 0.0
+initial_velocity_min = 0.25
+initial_velocity_max = 0.25
+gravity = Vector3(0, -0.05, 0)
+scale_min = 0.17999999
+scale_max = 0.17999999
+scale_curve = SubResource("CurveTexture_xq7q8")
+color = Color(1, 0.50980395, 0, 1)
+color_ramp = SubResource("GradientTexture1D_umwt3")
+emission_curve = SubResource("CurveTexture_6np0h")
+
+[sub_resource type="Environment" id="Environment_dungeon"]
+background_mode = 1
+ambient_light_source = 2
+ambient_light_color = Color(0.25, 0.22, 0.3, 1)
+ambient_light_energy = 0.1
+tonemap_mode = 2
+ssao_enabled = true
+glow_enabled = true
+glow_hdr_threshold = 1.5
+fog_enabled = true
+fog_light_color = Color(0.08, 0.07, 0.1, 1)
+fog_light_energy = 0.0
+fog_density = 0.03
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_e31xt"]
+frequency = 0.2
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_piaug"]
+width = 1920
+height = 1080
+noise = SubResource("FastNoiseLite_e31xt")
+
+[node name="ShaderSandbox" type="Node3D" unique_id=1094380823 node_paths=PackedStringArray("post_process", "hud_label")]
+script = ExtResource("1_sandbox")
+post_process = NodePath("Camera3D/PostProcess")
+hud_label = NodePath("HUD/Label")
+
+[node name="particles" type="Node3D" parent="." unique_id=2145985928]
+
+[node name="fireflies_left" type="GPUParticles3D" parent="particles" unique_id=1431720513]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 1.3, -1.4102194)
+amount = 16
+lifetime = 7.0
+preprocess = 2.0
+process_material = SubResource("ParticleProcessMaterial_0bayi")
+draw_pass_1 = SubResource("QuadMesh_bjef2")
+
+[node name="fireflies_right" type="GPUParticles3D" parent="particles" unique_id=949959495]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 1.291, -1.4092195)
+amount = 16
+lifetime = 7.0
+preprocess = 2.0
+process_material = SubResource("ParticleProcessMaterial_xau1j")
+draw_pass_1 = SubResource("QuadMesh_bjef2")
+
+[node name="fireflies_midle" type="GPUParticles3D" parent="particles" unique_id=1965433317]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.09127998, 1.291, -3.483852)
+amount = 32
+lifetime = 7.0
+preprocess = 2.0
+process_material = SubResource("ParticleProcessMaterial_l385y")
+draw_pass_1 = SubResource("QuadMesh_bjef2")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=548323900]
+environment = SubResource("Environment_dungeon")
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1987427591]
+transform = Transform3D(1, 0, 0, 0, 0.894, 0.447, 0, -0.447, 0.894, 0, 2.1, 1.95)
+current = true
+fov = 70.0
+script = ExtResource("2_cam")
+
+[node name="PostProcess" parent="Camera3D" unique_id=1031233233 instance=ExtResource("4_pp")]
+transform = Transform3D(0.99997795, -0.0066029457, 0.00074706844, 0.006602926, 0.9999781, 2.8401613e-05, -0.0007472397, -2.348423e-05, 0.9999997, 0, 0, 0)
+
+[node name="CameraIntro" type="Node" parent="." unique_id=1203948576 node_paths=PackedStringArray("camera")]
+script = ExtResource("9_intro")
+camera = NodePath("../Camera3D")
+
+[node name="LampLight" type="OmniLight3D" parent="." unique_id=1406499835]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.075, 2.7, -0.035)
+light_color = Color(1, 0.72, 0.42, 1)
+light_energy = 0.8
+omni_range = 1.1
+omni_attenuation = 1.5
+
+[node name="GAME JAM" parent="." unique_id=827885588 instance=ExtResource("4_wuq37")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.07525778, 0, -0.035348654)
+
+[node name="Cone" parent="GAME JAM" index="2" unique_id=20326426]
+visible = false
+
+[node name="Cube_007" parent="GAME JAM" index="6" unique_id=1864835970]
+visible = false
+
+[node name="Icosphere" parent="GAME JAM" index="9" unique_id=1175279924]
+visible = false
+
+[node name="Plane" parent="GAME JAM" index="10" unique_id=260257699]
+visible = false
+
+[node name="Plane_002" parent="GAME JAM" index="11" unique_id=1367429837]
+visible = false
+
+[node name="tree01" parent="GAME JAM" index="17" unique_id=1170230438]
+visible = false
+
+[node name="leaf_3" parent="GAME JAM/tree01" index="0" unique_id=938658050]
+visible = false
+
+[node name="tree04" parent="GAME JAM" index="18" unique_id=2011499953]
+visible = false
+
+[node name="treeTall01" parent="GAME JAM" index="19" unique_id=869853114]
+visible = false
+
+[node name="leaf_4_001" parent="GAME JAM/treeTall01" index="0" unique_id=586886775]
+visible = false
+
+[node name="treeTall03" parent="GAME JAM" index="20" unique_id=752346103]
+visible = false
+
+[node name="bark" parent="GAME JAM/treeTall03" index="0" unique_id=1256538587]
+transform = Transform3D(0.34193626, 4.4287073e-16, 0.9397231, 0, 0.9999999, 1.7763568e-15, -0.9397231, -7.1054274e-15, 0.34193626, 55.69645, 6.4462166, 7.210351)
+visible = false
+
+[node name="Dice" parent="GAME JAM" unique_id=1670461359 instance=ExtResource("19_dice")]
+
+[node name="Icosphere" parent="GAME JAM/Dice" index="0" unique_id=1670461400]
+material_override = ExtResource("19_dice_mat")
+
+[node name="Plane" parent="GAME JAM/Dice" index="1" unique_id=1670461401]
+material_override = ExtResource("19_dice_mat")
+
+[node name="Cone_001" parent="GAME JAM/Dice" index="2" unique_id=1670461402]
+material_override = ExtResource("19_dice_mat")
+
+[node name="Tiles" parent="." unique_id=1203948575 instance=ExtResource("8_tiles")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.069, 0, 0.028)
+
+[node name="Hero" parent="." unique_id=1203948577 instance=ExtResource("10_hero")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.069, 0, 0.028)
+
+[node name="HexBoard" type="Node3D" parent="." unique_id=1203948578 node_paths=PackedStringArray("tiles", "hero", "camera", "intro", "dialogue", "weathervane_arrow")]
+script = ExtResource("11_board")
+tiles = NodePath("../Tiles")
+hero = NodePath("../Hero")
+camera = NodePath("../Camera3D")
+intro = NodePath("../CameraIntro")
+dialogue = NodePath("../Dialogue")
+weathervane_arrow = NodePath("../GAME JAM/Sphere")
+weathervane_parts = Array[NodePath]([NodePath("../GAME JAM/Cube_001"), NodePath("../GAME JAM/Text_001")])
+
+[node name="BattleManager" type="Node3D" parent="." unique_id=1203948582 node_paths=PackedStringArray("board", "session", "camera")]
+script = ExtResource("17_battle")
+board = NodePath("../HexBoard")
+session = NodePath("../GameSession")
+camera = NodePath("../Camera3D")
+
+[node name="GameSession" type="Node" parent="." unique_id=1203948579 node_paths=PackedStringArray("board", "battle", "dialogue")]
+script = ExtResource("12_session")
+board = NodePath("../HexBoard")
+battle = NodePath("../BattleManager")
+dialogue = NodePath("../Dialogue")
+card_pool = Array[Resource]([ExtResource("c_strength"), ExtResource("c_shield"), ExtResource("c_heal"), ExtResource("c_haste"), ExtResource("c_sneak"), ExtResource("c_insight"), ExtResource("c_ricochet"), ExtResource("c_fireball"), ExtResource("c_dodge")])
+max_hp = 20
+
+[node name="HeartGauge" type="Node3D" parent="." unique_id=2125425368 node_paths=PackedStringArray("table", "session")]
+script = ExtResource("21_heart")
+table = NodePath("../GAME JAM")
+session = NodePath("../GameSession")
+
+[node name="Dialogue" type="CanvasLayer" parent="." unique_id=1203948580 node_paths=PackedStringArray("speaker_target")]
+script = ExtResource("13_dialogue")
+speaker_target = NodePath("../DealerMask")
+
+[node name="Candles" type="Node3D" parent="." unique_id=1203948581]
+script = ExtResource("14_candles")
+candle_meshes = Array[NodePath]([NodePath("../GAME JAM/Circle_001"), NodePath("../GAME JAM/Circle_002"), NodePath("../GAME JAM/Cylinder_001"), NodePath("../GAME JAM/Cylinder_003")])
+
+[node name="DealerMask" type="Node3D" parent="." unique_id=1203948571 node_paths=PackedStringArray("eyes")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.065, -0.238, -1.775)
+script = ExtResource("16_dm")
+eyes = NodePath("Eyes")
+
+[node name="Mask" parent="DealerMask" unique_id=1203948572 instance=ExtResource("6_mask")]
+
+[node name="Eyes" parent="DealerMask" unique_id=1203948573 instance=ExtResource("7_eyes")]
+
+[node name="TableSpot" type="SpotLight3D" parent="." unique_id=1445993644]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.075, 2.65, -0.035)
+light_color = Color(1, 0.8, 0.55, 1)
+light_energy = 2.4
+light_indirect_energy = 0.3
+light_size = 0.05
+shadow_enabled = true
+shadow_blur = 1.5
+spot_range = 4.0
+spot_attenuation = 0.45
+spot_angle = 50.0
+spot_angle_attenuation = 1.2
+
+[node name="TableSpot2" type="SpotLight3D" parent="." unique_id=1760360814]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.075, 2.65, -0.035)
+light_color = Color(0.9, 0.6, 0.38, 1)
+light_indirect_energy = 0.5
+shadow_enabled = true
+spot_attenuation = 1.2
+spot_angle = 72.0
+spot_angle_attenuation = 2.5
+
+[node name="FrontFill" type="SpotLight3D" parent="." unique_id=1938475620]
+transform = Transform3D(1, 0, 0, 0, 0.915, 0.404, 0, -0.404, 0.915, 0, 2.6, 3.4)
+light_color = Color(0.55, 0.5, 0.7, 1)
+light_energy = 0.6
+light_specular = 0.2
+spot_range = 6.0
+spot_attenuation = 0.6
+spot_angle = 30.0
+spot_angle_attenuation = 1.5
+
+[node name="MaskLight" type="SpotLight3D" parent="." unique_id=1203948574]
+transform = Transform3D(1, 0, 0, 0, 0.676, 0.737, 0, -0.737, 0.676, -0.065, 2.6, -0.9)
+light_color = Color(1, 0.78, 0.55, 1)
+light_energy = 0.1
+light_specular = 0.3
+spot_range = 2.2
+spot_attenuation = 0.7
+spot_angle = 16.0
+spot_angle_attenuation = 1.8
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=173978515]
+transform = Transform3D(0.86601907, -0.35356307, 0.3535593, 0, 0.707103, 0.7071106, -0.500011, -0.6123712, 0.61236465, 0, 15.371382, 0)
+visible = false
+light_color = Color(0.8156863, 0.5411765, 0, 1)
+shadow_enabled = true
+
+[node name="Torch" type="OmniLight3D" parent="." unique_id=2003944353]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2643375, 0.022874117)
+visible = false
+light_color = Color(1, 0.6, 0.3, 1)
+light_energy = 13.089
+shadow_enabled = true
+script = ExtResource("3_torch")
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1744921790]
+
+[node name="TextureRect" type="TextureRect" parent="HUD" unique_id=513591996]
+modulate = Color(1, 1, 1, 0.05882353)
+offset_right = 1920.0
+offset_bottom = 1080.0
+texture = SubResource("NoiseTexture2D_piaug")
+script = ExtResource("18_yfffm")
+
+[node name="Label" type="Label" parent="HUD" unique_id=1537206597]
+offset_left = 12.0
+offset_top = 10.0
+offset_right = 700.0
+offset_bottom = 110.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=650256733]
+stream = ExtResource("29_ssx2b")
+pitch_scale = 0.4
+
+[editable path="GAME JAM"]
+[editable path="GAME JAM/Dice"]

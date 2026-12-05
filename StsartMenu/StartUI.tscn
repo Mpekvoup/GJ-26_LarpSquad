@@ -1,0 +1,69 @@
+[gd_scene format=3 uid="uid://b2ke0inh4kjpy"]
+
+[ext_resource type="Script" uid="uid://yn3momexa4i7" path="res://scripts/ui/start_menu.gd" id="1_menu"]
+[ext_resource type="StyleBox" uid="uid://c7dqb0k6kl76x" path="res://HoverTest.tres" id="2_5mtwp"]
+[ext_resource type="Script" uid="uid://d1rl7gptlb3by" path="res://StsartMenu/film_grain.gd" id="2_yf1kc"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_e31xt"]
+frequency = 0.2
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_l385y"]
+width = 1920
+height = 1080
+noise = SubResource("FastNoiseLite_e31xt")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yf1kc"]
+bg_color = Color(1, 1, 1, 0)
+
+[node name="Control" type="Control" unique_id=82380937]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=2064921648]
+modulate = Color(1, 1, 1, 0.05882353)
+layout_mode = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
+texture = SubResource("NoiseTexture2D_l385y")
+script = ExtResource("2_yf1kc")
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=1534050057]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_right = 669.0
+grow_vertical = 2
+theme_override_constants/margin_left = 100
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=621540751]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_override_constants/separation = 70
+alignment = 1
+
+[node name="StartGame" type="Button" parent="MarginContainer/VBoxContainer" unique_id=1413615873]
+custom_minimum_size = Vector2(0, 92)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 38
+theme_override_styles/normal = SubResource("StyleBoxFlat_yf1kc")
+theme_override_styles/hover = ExtResource("2_5mtwp")
+text = "Start Game"
+text_direction = 1
+
+[node name="QuitGame" type="Button" parent="MarginContainer/VBoxContainer" unique_id=212041781]
+custom_minimum_size = Vector2(0, 92)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 38
+theme_override_styles/normal = SubResource("StyleBoxFlat_yf1kc")
+theme_override_styles/hover = ExtResource("2_5mtwp")
+text = "Quit"
+text_direction = 1

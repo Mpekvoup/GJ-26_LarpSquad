@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" uid="uid://dwxmss8cvhl8p" path="res://assets/models/dices/DICE_2D_View.png" id="1_tex"]
+
+[resource]
+resource_name = "DICE"
+cull_mode = 2
+albedo_texture = ExtResource("1_tex")
+roughness = 0.5

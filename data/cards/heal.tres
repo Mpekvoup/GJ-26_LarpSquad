@@ -1,0 +1,13 @@
+[gd_resource type="Resource" format=3 uid="uid://dn5l5d161k4cb"]
+
+[ext_resource type="Script" uid="uid://db58ne5o1qvbl" path="res://scripts/game/cards/card_data.gd" id="1_card"]
+[ext_resource type="Texture2D" uid="uid://cnk0imqb0ysns" path="res://data/cards/card_tex/Health-Potion-CardUtility.png" id="2_art"]
+
+[resource]
+script = ExtResource("1_card")
+title = "Heal"
+description = "Restore {v} HP"
+effect = 2
+value = 4
+color = Color(0.18, 0.45, 0.2, 1)
+art = ExtResource("2_art")
