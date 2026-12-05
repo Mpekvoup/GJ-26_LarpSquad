@@ -1,0 +1,15 @@
+[gd_resource type="Resource" format=3 uid="uid://p8bx321li3yn"]
+
+[ext_resource type="Script" uid="uid://db58ne5o1qvbl" path="res://scripts/game/cards/card_data.gd" id="1_card"]
+[ext_resource type="Texture2D" uid="uid://cxvpbytbfv65u" path="res://data/cards/card_tex/Fireball-Cardcombat.png" id="2_art"]
+
+[resource]
+script = ExtResource("1_card")
+title = "Fireball"
+description = "Hurl a fireball: D4 + {v} damage, can't be parried"
+effect = 7
+value = 2
+rarity = 1
+mana_cost = 2
+color = Color(0.6, 0.2, 0.1, 1)
+art = ExtResource("2_art")

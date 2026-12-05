@@ -160,3 +160,14 @@ draw_pass_1 = SubResource("QuadMesh_tyshb")
 transform = Transform3D(0.082939625, 0, 0, 0, 0.082939625, 0, 0, 0, 0.34630004, 0, 0.08825612, 0)
 material_override = SubResource("StandardMaterial3D_43te3")
 mesh = SubResource("ArrayMesh_lljn8")
+
+[node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=1052191655]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.37012506, 0)
+light_color = Color(0.87109375, 0.62312126, 0.14971924, 1)
+light_energy = 5.0
+light_specular = 0.75
+shadow_enabled = true
+shadow_normal_bias = 10.0
+shadow_blur = 5.0
+distance_fade_begin = 3.0
+omni_attenuation = -0.08

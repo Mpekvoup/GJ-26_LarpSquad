@@ -1,0 +1,14 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" uid="uid://db58ne5o1qvbl" path="res://scripts/game/cards/card_data.gd" id="1_card"]
+[ext_resource type="Texture2D" path="res://data/cards/card_tex/Eye-CardUtility.png" id="2_art"]
+
+[resource]
+script = ExtResource("1_card")
+title = "Insight"
+description = "See the whole dungeon for one move"
+effect = 5
+rarity = 3
+value = 1
+color = Color(0.25, 0.25, 0.5, 1)
+art = ExtResource("2_art")

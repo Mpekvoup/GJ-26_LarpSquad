@@ -8,10 +8,13 @@
 [ext_resource type="PackedScene" uid="uid://xjtg66ctwplv" path="res://StsartMenu/trees_scene/leaned_pine_tree.tscn" id="4_ktq8n"]
 [ext_resource type="PackedScene" uid="uid://0gam1xfsi5gr" path="res://StsartMenu/trees_scene/leafed_tree.tscn" id="5_vaaf7"]
 [ext_resource type="PackedScene" uid="uid://2mhffvjshxsb" path="res://StsartMenu/trees_scene/pine_tree.tscn" id="6_1gfgs"]
+[ext_resource type="AudioStream" uid="uid://2b7kxlobebjj" path="res://assets/audio/ambient/forest/forest1.mp3" id="6_ked14"]
 [ext_resource type="Texture2D" uid="uid://ci77205daqin0" path="res://assets/models/main_menu/menu shit_SOME_BULLSHIT_2D_View.png" id="8_flqe0"]
 [ext_resource type="Texture2D" uid="uid://yfxj0f0in786" path="res://assets/models/main_menu/menu shit_main_2D_View.png" id="9_2onoq"]
 [ext_resource type="Texture2D" uid="uid://c4ev00bm05nmk" path="res://assets/models/hero/main_2D_View.png" id="10_flqe0"]
 [ext_resource type="Texture2D" uid="uid://dfd6cvpa6asyn" path="res://assets/models/main_menu/menu shit_etc_2D_View.png" id="10_ked14"]
+[ext_resource type="AudioStream" uid="uid://da2nkatameler" path="res://assets/audio/ambient/fire_burning/fire1.mp3" id="14_7cfxp"]
+[ext_resource type="AudioStream" uid="uid://douh5rydur5h5" path="res://assets/audio/ambient/wind/wind1.mp3" id="15_8r2os"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_e31xt"]
 render_priority = -1
@@ -282,6 +285,7 @@ render_target_update_mode = 4
 
 [node name="Camera3D" type="Camera3D" parent="SubViewportContainer/SubViewport" unique_id=46657165]
 transform = Transform3D(0.99999994, 0, 0, 0, 0.9659255, 0.25881895, 0, -0.25881895, 0.9659255, 0, 3, 5)
+current = true
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/Camera3D" unique_id=2009698779]
 mesh = SubResource("QuadMesh_l385y")
@@ -305,21 +309,6 @@ speed_scale = 0.2
 
 [node name="campfire" parent="." unique_id=668041891 instance=ExtResource("2_lo15g")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7667713, 0.27740002, 1.1344426)
-
-[node name="OmniLight3D" type="OmniLight3D" parent="campfire" unique_id=1469425080]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.37012506, 0)
-light_color = Color(0.87109375, 0.62312126, 0.14971924, 1)
-light_energy = 5.0
-light_specular = 0.75
-shadow_enabled = true
-shadow_normal_bias = 10.0
-shadow_blur = 5.0
-distance_fade_begin = 3.0
-omni_attenuation = -0.08
-
-[node name="MenuMusic" type="AudioStreamPlayer" parent="." unique_id=1203948577]
-volume_db = -6.0
-autoplay = true
 
 [node name="Trees" type="Node3D" parent="." unique_id=248552310]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.36482358, 0)
@@ -395,3 +384,25 @@ mesh = SubResource("ArrayMesh_rajno")
 transform = Transform3D(-0.7397064, -0.14418475, -0.32317975, -0.036752842, 0.7761029, -0.26213247, 0.35197106, -0.22197962, -0.70657015, 0.5023694, -0.7481606, 0.95610404)
 material_override = SubResource("StandardMaterial3D_2onoq")
 mesh = SubResource("ArrayMesh_bpvw5")
+
+[node name="MenuSounds" type="Node" parent="." unique_id=1242325180]
+
+[node name="ForestAmbient" type="AudioStreamPlayer" parent="MenuSounds" unique_id=1203948577]
+stream = ExtResource("6_ked14")
+volume_db = 7.0
+autoplay = true
+parameters/looping = true
+
+[node name="FireBurning" type="AudioStreamPlayer" parent="MenuSounds" unique_id=808942613]
+stream = ExtResource("14_7cfxp")
+volume_db = -6.0
+autoplay = true
+parameters/looping = true
+
+[node name="WindBlowing" type="AudioStreamPlayer" parent="MenuSounds" unique_id=377469457]
+stream = ExtResource("15_8r2os")
+volume_db = 1.0
+autoplay = true
+parameters/looping = true
+
+[editable path="Trees/LeafedTree2"]

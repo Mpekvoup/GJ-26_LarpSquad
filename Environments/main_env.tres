@@ -12,7 +12,6 @@ fog_enabled = true
 fog_light_color = Color(0.078125, 0.078125, 0.078125, 1)
 fog_light_energy = 0.0
 fog_density = 0.2
-volumetric_fog_enabled = true
 volumetric_fog_density = 0.04
 volumetric_fog_albedo = Color(0, 0, 0, 1)
 volumetric_fog_emission_energy = 0.0

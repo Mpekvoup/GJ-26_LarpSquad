@@ -5,8 +5,9 @@
 
 [resource]
 script = ExtResource("1_card")
-title = "Strength"
-description = "+{v} attack in the next fight"
-value = 3
+title = "Sword"
+description = "Strike one enemy: roll a D4 for damage. Always comes back"
+effect = 8
+value = 0
 color = Color(0.62, 0.16, 0.12, 1)
 art = ExtResource("2_art")

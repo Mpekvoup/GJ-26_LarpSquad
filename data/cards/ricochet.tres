@@ -1,0 +1,15 @@
+[gd_resource type="Resource" format=3 uid="uid://bqbfvouk1ty8i"]
+
+[ext_resource type="Script" uid="uid://db58ne5o1qvbl" path="res://scripts/game/cards/card_data.gd" id="1_card"]
+[ext_resource type="Texture2D" uid="uid://cu21pujknlxi4" path="res://data/cards/card_tex/Ricoshet-Cardcombat.png" id="2_art"]
+
+[resource]
+script = ExtResource("1_card")
+title = "Ricochet"
+description = "Your next strike (sword, bow, slingshot, fire) hits every enemy"
+effect = 6
+value = 0
+rarity = 0
+mana_cost = 1
+color = Color(0.5, 0.4, 0.2, 1)
+art = ExtResource("2_art")

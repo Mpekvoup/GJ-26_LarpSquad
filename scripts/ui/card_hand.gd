@@ -10,6 +10,8 @@ extends Node3D
 
 signal card_clicked(index: int)
 
+const Sfx = preload("res://scripts/game/sfx.gd")
+
 ## Камера, к которой прикреплены карты (назначает GameSession).
 var camera: Camera3D
 
@@ -29,14 +31,21 @@ var camera: Camera3D
 @export var deal_time := 0.35
 @export var deal_stagger := 0.12
 
-const COL_OUTLINE := Color(0.12, 0.06, 0.03)
-const COL_OUTLINE_RARE := Color(0.95, 0.72, 0.25)
-const COL_OUTLINE_HOVER := Color(1.0, 0.55, 0.15)
+## Цвет и толщина обводки по редкости: обычная, редкая, эпическая, легендарная.
+const RARITY_COLORS := [
+	Color(0.55, 0.52, 0.48),   # обычная — серая
+	Color(0.2, 0.55, 1.0),     # редкая — синяя
+	Color(0.68, 0.28, 1.0),    # эпическая — фиолетовая
+	Color(1.0, 0.62, 0.08),    # легендарная — золотая, пульсирует
+]
+const RARITY_WIDTH := [1.0, 1.3, 1.6, 2.0]
 
 var _cards: Array[Dictionary] = []   ## { root, border, art, data, lift, appear, delay }
 var _enabled := true
 var _hover := -1
 var _dealt := false   ## До раздачи карты ждут за нижним краем экрана.
+var _time := 0.0
+var _selected: Resource = null   ## Поднятая карта (меч перед ударом) — стоит приподнятой.
 
 
 ## Перерисовать руку. cards — массив CardData.
@@ -87,6 +96,12 @@ func set_enabled(value: bool) -> void:
 	_apply_colors()
 
 
+## Выбранная карта остаётся приподнятой с яркой обводкой; null — снять выбор.
+func set_selected(card: Resource) -> void:
+	_selected = card
+	_apply_colors()
+
+
 ## Раздать руку: все карты выезжают снизу по очереди.
 func deal() -> void:
 	_dealt = true
@@ -96,11 +111,15 @@ func deal() -> void:
 
 
 func _process(delta: float) -> void:
+	_time += delta
+	_apply_colors()   # легендарная обводка пульсирует
 	if _dealt:
 		for c in _cards:
 			if c.delay > 0.0:
 				c.delay -= delta
 			else:
+				if c.appear == 0.0:
+					Sfx.play("deal")   # карта начала выезжать — шелест
 				c.appear = move_toward(c.appear, 1.0, delta / deal_time)
 	_layout(1.0 - exp(-14.0 * delta))
 
@@ -116,7 +135,8 @@ func _layout(k: float) -> void:
 	for i in n:
 		var c: Dictionary = _cards[i]
 		var off := i - (n - 1) / 2.0
-		c.lift = lerpf(c.lift, 1.0 if (i == _hover and _enabled) else 0.0, k)
+		var up: bool = (i == _hover and _enabled) or (_selected != null and c.data == _selected)
+		c.lift = lerpf(c.lift, 1.0 if up else 0.0, k)
 		# Выезд снизу: пока appear < 1, карта ниже края экрана (с лёгким перелётом).
 		var drop := (1.0 - ease(c.appear, -2.4)) * h * 1.3
 		var root: Node3D = c.root
@@ -139,6 +159,8 @@ func _input(event: InputEvent) -> void:
 			_hover = i
 			_apply_colors()
 			Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if i >= 0 and _enabled else Input.CURSOR_ARROW)
+			if i >= 0 and _enabled:
+				Sfx.play("ui_hover")
 		if i >= 0:
 			get_viewport().set_input_as_handled()  # под картой гексы не подсвечиваются
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
@@ -178,8 +200,14 @@ func _apply_colors() -> void:
 	for i in _cards.size():
 		var c: Dictionary = _cards[i]
 		var hovered := i == _hover and _enabled
-		var rare: bool = c.data.rarity == 1
-		c.border.albedo_color = COL_OUTLINE_HOVER if hovered else (COL_OUTLINE_RARE if rare else COL_OUTLINE)
+		var tier: int = clampi(c.data.rarity, 0, RARITY_COLORS.size() - 1)
+		var col: Color = RARITY_COLORS[tier]
+		if tier == RARITY_COLORS.size() - 1:
+			col = col.lerp(Color(1.0, 0.95, 0.6), 0.5 + 0.5 * sin(_time * 4.0))
+		# Наведение — та же обводка, только ярче.
+		c.border.albedo_color = col.lerp(Color.WHITE, 0.45) if hovered else col
+		if _selected != null and c.data == _selected:
+			c.border.albedo_color = Color(1.0, 0.95, 0.75).lerp(Color.WHITE, 0.5 + 0.5 * sin(_time * 6.0))
 		var base: Color = Color.WHITE if c.data.art else c.data.color
 		# Не затемняем: шаг короткий, а постобработка превращает тусклый арт в чёрный.
 		c.art.albedo_color = base
@@ -194,9 +222,10 @@ func _make_card(card: Resource) -> Dictionary:
 	add_child(root)
 
 	# Обводка: та же форма чуть больше, сразу за картой.
-	var border_mat := _flat_mat(COL_OUTLINE)
+	var border_mat := _flat_mat(RARITY_COLORS[0])
 	var border := QuadMesh.new()
-	border.size = Vector2(w, h) + Vector2.ONE * outline_width * 2.0
+	var tier: int = clampi(card.rarity, 0, RARITY_WIDTH.size() - 1)
+	border.size = Vector2(w, h) + Vector2.ONE * outline_width * 2.0 * RARITY_WIDTH[tier]
 	_add_quad(root, border, border_mat, -0.0006)
 
 	# Лицо карты: арт на всю карту, а если арта нет — цвет карты.
@@ -211,8 +240,49 @@ func _make_card(card: Resource) -> Dictionary:
 	_add_label(root, card.title, 34, Vector2(0, h / 2.0 - 0.011), w)
 	_add_label(root, _value_text(card), 40, Vector2(0, h / 2.0 - 0.025), w)
 	_add_label(root, card.get_text(), 20, Vector2(0, -h / 2.0 + 0.012), w)
+	var cost: int = card.get("mana_cost") if card.get("mana_cost") != null else 0
+	if cost > 0:
+		_add_mana_badge(root, cost, Vector2(-w / 2.0 + w * 0.13, h / 2.0 - w * 0.13), w * 0.11)
 	return {"root": root, "border": border_mat, "art": art_mat, "data": card,
 		"lift": 0.0, "appear": 0.0, "delay": 0.0}
+
+
+## Синяя «капля» маны в углу спелл-карты с ценой.
+func _add_mana_badge(root: Node3D, cost: int, pos: Vector2, r: float) -> void:
+	var rim := MeshInstance3D.new()
+	var rm := CylinderMesh.new()
+	rm.top_radius = r * 1.15
+	rm.bottom_radius = r * 1.15
+	rm.height = 0.0002
+	rm.radial_segments = 24
+	rim.mesh = rm
+	rim.rotation.x = PI / 2.0
+	rim.material_override = _flat_mat(Color(0.75, 0.88, 1.0))
+	rim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	rim.position = Vector3(pos.x, pos.y, 0.0009)
+	root.add_child(rim)
+	var disc := MeshInstance3D.new()
+	var dm := CylinderMesh.new()
+	dm.top_radius = r
+	dm.bottom_radius = r
+	dm.height = 0.0002
+	dm.radial_segments = 24
+	disc.mesh = dm
+	disc.rotation.x = PI / 2.0
+	disc.material_override = _flat_mat(Color(0.15, 0.4, 0.95))
+	disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	disc.position = Vector3(pos.x, pos.y, 0.0012)
+	root.add_child(disc)
+	var l := Label3D.new()
+	l.text = str(cost)
+	l.font_size = 40
+	l.pixel_size = 0.0003
+	l.outline_size = 8
+	l.outline_modulate = Color(0.02, 0.05, 0.2)
+	l.shaded = false
+	l.alpha_cut = Label3D.ALPHA_CUT_DISCARD
+	l.position = Vector3(pos.x, pos.y, 0.0016)
+	root.add_child(l)
 
 
 func _add_quad(root: Node3D, mesh: QuadMesh, mat: Material, z: float) -> MeshInstance3D:
@@ -258,4 +328,17 @@ func _value_text(card: Resource) -> String:
 		1: return "+%d DEF" % card.value
 		2: return "+%d HP" % card.value
 		3: return "%d HEX" % card.value
-		_: return "HIDE"
+		4: return "HIDE"
+		5: return "SEE ALL"
+		6: return "HITS ALL"
+		7: return _d4(card.value) + " FIRE"
+		8: return _d4(card.value) + " DMG"
+		9: return "DODGE"
+		10: return _d4(card.value) + " STUN"
+		11: return _d4(card.value) + " DMG"
+		_: return ""
+
+
+## Урон атак — бросок d4 плюс бонус карты.
+func _d4(bonus: int) -> String:
+	return "D4" if bonus <= 0 else "D4+%d" % bonus

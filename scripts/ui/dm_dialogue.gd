@@ -14,16 +14,13 @@ enum Mode { IDLE, TALK, SAY }
 @export var speaker := "Dungeon Master"
 ## Вступительный разговор (HexBoard запускает его после пролёта камеры).
 @export_multiline var intro_lines: PackedStringArray = [
-	"Ah... a new hero sits down at my table.",
-	"Below lies my dungeon. Somewhere in it is the way down. I will not tell you where.",
-	"But the weathervane might. It always turns toward the exit... more or less.",
-	"My monsters are hungry. Every step you take, they take one too.",
-	"Greedy? Click the weathervane, and it will seek gold instead.",
-	"Play your cards wisely. Now... let us begin.",
+	"Ah... a new hero at my table.",
+	"Find the way down. The weathervane points to it, or to gold if you click it.",
+	"Play your cards wisely. Let us begin.",
 ]
 @export var chars_per_second := 40.0
 @export var text_color := Color(1.0, 0.43, 0.16)
-@export var font_size := 26
+@export var font_size := 36
 ## Свой шрифт (.ttf / .otf). Пусто — системный жирный шрифт с засечками из Windows.
 @export var font: Font
 ## Кто говорит — на него показывает стрелка (маска DM на столе).
@@ -173,14 +170,14 @@ func _build() -> void:
 	_panel.add_theme_constant_override("separation", 0)
 	add_child(_panel)
 
-	_text = _label("", font_size, text_color, 9)
+	_text = _label("", font_size, text_color, 12)
 	_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	# Раскладка строк считается по всему тексту сразу — при печати ничего не прыгает.
 	_text.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING
 	_panel.add_child(_text)
 
-	_hint = _label("CLICK ▸     ESC — SKIP", 12, Color(1.0, 0.8, 0.62), 4)
+	_hint = _label("CLICK ▸     ESC — SKIP", 16, Color(1.0, 0.8, 0.62), 4)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint.modulate.a = 0.0
 	_panel.add_child(_hint)
@@ -214,7 +211,7 @@ func _layout() -> void:
 	if _panel == null:
 		return
 	var view := get_viewport().get_visible_rect().size
-	var width := minf(820.0, view.x - 40.0)
+	var width := minf(1100.0, view.x - 40.0)
 	_text.custom_minimum_size.x = width
 	_panel.size = Vector2(width, 0)
 	_panel.position = Vector2((view.x - width) / 2.0, 12.0)

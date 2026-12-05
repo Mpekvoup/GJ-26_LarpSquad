@@ -1,0 +1,13 @@
+[gd_resource type="Resource" format=3 uid="uid://bcdt7fgyl3bcf"]
+
+[ext_resource type="Script" uid="uid://db58ne5o1qvbl" path="res://scripts/game/cards/card_data.gd" id="1_card"]
+[ext_resource type="Texture2D" uid="uid://di1bqb144fj0q" path="res://data/cards/card_tex/Dodge-Cardcombat.png" id="2_art"]
+
+[resource]
+script = ExtResource("1_card")
+title = "Dodge"
+description = "The enemies' next attack misses you"
+effect = 9
+rarity = 1
+mana_cost = 1
+art = ExtResource("2_art")
