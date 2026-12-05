@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://b5lj4ekpuonux"]
 
 [ext_resource type="Script" uid="uid://derumsw3c3xoo" path="res://scripts/debug/shader_sandbox.gd" id="1_sandbox"]
+[ext_resource type="Texture2D" uid="uid://bn2qx38ehsdej" path="res://assets/kenney_particle-pack/PNG (Transparent)/star_05.png" id="2_8fobh"]
 [ext_resource type="Script" uid="uid://cp6qfd5r31wnm" path="res://scripts/game/table_camera.gd" id="2_cam"]
 [ext_resource type="Script" uid="uid://d3wpbtv7kbrex" path="res://scripts/debug/torch_flicker.gd" id="3_torch"]
 [ext_resource type="PackedScene" uid="uid://tjtvit0vmwad" path="res://scenes/post_process.tscn" id="4_pp"]
@@ -18,32 +19,18 @@
 [ext_resource type="Script" uid="uid://dq8c80lwrdq45" path="res://scripts/game/battle_manager.gd" id="17_battle"]
 [ext_resource type="Script" uid="uid://d1rl7gptlb3by" path="res://StsartMenu/film_grain.gd" id="18_yfffm"]
 [ext_resource type="PackedScene" uid="uid://d1yclb6sffkdb" path="res://assets/models/dices/DICE.glb" id="19_dice"]
+[ext_resource type="Material" path="res://assets/models/dices/dice_mat.tres" id="19_dice_mat"]
 [ext_resource type="Script" uid="uid://cvpx34c0fqrdh" path="res://scripts/game/heart_gauge.gd" id="21_heart"]
 [ext_resource type="AudioStream" uid="uid://bo2cjnynoqgup" path="res://assets/audio/u_kd8rp665k9-sans-voice-298734.mp3" id="29_ssx2b"]
-[ext_resource type="Resource" path="res://data/cards/dodge.tres" id="c_dodge"]
+[ext_resource type="Resource" uid="uid://bcdt7fgyl3bcf" path="res://data/cards/dodge.tres" id="c_dodge"]
 [ext_resource type="Resource" uid="uid://p8bx321li3yn" path="res://data/cards/fireball.tres" id="c_fireball"]
 [ext_resource type="Resource" uid="uid://dgxerjwlwwvka" path="res://data/cards/haste.tres" id="c_haste"]
 [ext_resource type="Resource" uid="uid://dn5l5d161k4cb" path="res://data/cards/heal.tres" id="c_heal"]
 [ext_resource type="Resource" path="res://data/cards/insight.tres" id="c_insight"]
-[ext_resource type="Resource" path="res://data/cards/ricochet.tres" id="c_ricochet"]
+[ext_resource type="Resource" uid="uid://bqbfvouk1ty8i" path="res://data/cards/ricochet.tres" id="c_ricochet"]
 [ext_resource type="Resource" uid="uid://5v4npedpwp7w" path="res://data/cards/shield.tres" id="c_shield"]
 [ext_resource type="Resource" uid="uid://uoglp7oroabd" path="res://data/cards/sneak.tres" id="c_sneak"]
 [ext_resource type="Resource" uid="uid://chjnqbe515bxl" path="res://data/cards/sword.tres" id="c_strength"]
-[ext_resource type="Texture2D" uid="uid://bn2qx38ehsdej" path="res://assets/kenney_particle-pack/PNG (Transparent)/star_05.png" id="2_8fobh"]
-
-[sub_resource type="Environment" id="Environment_dungeon"]
-background_mode = 1
-ambient_light_source = 2
-ambient_light_color = Color(0.25, 0.22, 0.3, 1)
-ambient_light_energy = 0.1
-tonemap_mode = 2
-ssao_enabled = true
-glow_enabled = true
-glow_hdr_threshold = 1.5
-fog_enabled = true
-fog_light_color = Color(0.08, 0.07, 0.1, 1)
-fog_light_energy = 0.0
-fog_density = 0.03
 
 [sub_resource type="Gradient" id="Gradient_piaug"]
 offsets = PackedFloat32Array(0.3, 1)
@@ -82,8 +69,8 @@ spread = 0.0
 initial_velocity_min = 0.25
 initial_velocity_max = 0.25
 gravity = Vector3(0, -0.05, 0)
-scale_min = 0.22999999
-scale_max = 0.22999999
+scale_min = 0.17999999
+scale_max = 0.17999999
 scale_curve = SubResource("CurveTexture_xq7q8")
 color = Color(1, 0.50980395, 0, 1)
 color_ramp = SubResource("GradientTexture1D_umwt3")
@@ -115,8 +102,8 @@ spread = 0.0
 initial_velocity_min = 0.25
 initial_velocity_max = 0.25
 gravity = Vector3(0, -0.05, 0)
-scale_min = 0.22999999
-scale_max = 0.22999999
+scale_min = 0.17999999
+scale_max = 0.17999999
 scale_curve = SubResource("CurveTexture_xq7q8")
 color = Color(1, 0.50980395, 0, 1)
 color_ramp = SubResource("GradientTexture1D_umwt3")
@@ -131,20 +118,26 @@ spread = 0.0
 initial_velocity_min = 0.25
 initial_velocity_max = 0.25
 gravity = Vector3(0, -0.05, 0)
-scale_min = 0.22999999
-scale_max = 0.22999999
+scale_min = 0.17999999
+scale_max = 0.17999999
 scale_curve = SubResource("CurveTexture_xq7q8")
 color = Color(1, 0.50980395, 0, 1)
 color_ramp = SubResource("GradientTexture1D_umwt3")
 emission_curve = SubResource("CurveTexture_6np0h")
 
-[sub_resource type="StandardMaterial3D" id="Mat_stone"]
-albedo_color = Color(0.42, 0.4, 0.38, 1)
-roughness = 0.9
-
-[sub_resource type="BoxMesh" id="Mesh_floor"]
-material = SubResource("Mat_stone")
-size = Vector3(20, 0.2, 20)
+[sub_resource type="Environment" id="Environment_dungeon"]
+background_mode = 1
+ambient_light_source = 2
+ambient_light_color = Color(0.25, 0.22, 0.3, 1)
+ambient_light_energy = 0.1
+tonemap_mode = 2
+ssao_enabled = true
+glow_enabled = true
+glow_hdr_threshold = 1.5
+fog_enabled = true
+fog_light_color = Color(0.08, 0.07, 0.1, 1)
+fog_light_energy = 0.0
+fog_density = 0.03
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_e31xt"]
 frequency = 0.2
@@ -201,10 +194,6 @@ transform = Transform3D(0.99997795, -0.0066029457, 0.00074706844, 0.006602926, 0
 script = ExtResource("9_intro")
 camera = NodePath("../Camera3D")
 
-[node name="Floor" type="MeshInstance3D" parent="." unique_id=1214414200]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.07254934, -0.08564339, -0.020310402)
-mesh = SubResource("Mesh_floor")
-
 [node name="LampLight" type="OmniLight3D" parent="." unique_id=1406499835]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.075, 2.7, -0.035)
 light_color = Color(1, 0.72, 0.42, 1)
@@ -253,6 +242,15 @@ transform = Transform3D(0.34193626, 4.4287073e-16, 0.9397231, 0, 0.9999999, 1.77
 visible = false
 
 [node name="Dice" parent="GAME JAM" unique_id=1670461359 instance=ExtResource("19_dice")]
+
+[node name="Icosphere" parent="GAME JAM/Dice" index="0" unique_id=1670461400]
+material_override = ExtResource("19_dice_mat")
+
+[node name="Plane" parent="GAME JAM/Dice" index="1" unique_id=1670461401]
+material_override = ExtResource("19_dice_mat")
+
+[node name="Cone_001" parent="GAME JAM/Dice" index="2" unique_id=1670461402]
+material_override = ExtResource("19_dice_mat")
 
 [node name="Tiles" parent="." unique_id=1203948575 instance=ExtResource("8_tiles")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.069, 0, 0.028)
@@ -384,3 +382,4 @@ stream = ExtResource("29_ssx2b")
 pitch_scale = 0.4
 
 [editable path="GAME JAM"]
+[editable path="GAME JAM/Dice"]

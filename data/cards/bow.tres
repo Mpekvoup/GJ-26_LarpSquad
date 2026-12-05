@@ -1,4 +1,4 @@
-[gd_resource type="Resource" format=3]
+[gd_resource type="Resource" format=3 uid="uid://ct6xv4wpy76jw"]
 
 [ext_resource type="Script" uid="uid://db58ne5o1qvbl" path="res://scripts/game/cards/card_data.gd" id="1_card"]
 [ext_resource type="Texture2D" uid="uid://bn1rtxu3e8r5y" path="res://data/cards/card_tex/Bow-Cardcombat.png" id="2_art"]
@@ -8,7 +8,6 @@ script = ExtResource("1_card")
 title = "Bow"
 description = "Loose an arrow: D4 + {v} damage. It can't be parried"
 effect = 11
-value = 1
 rarity = 1
 color = Color(0.3, 0.45, 0.25, 1)
 art = ExtResource("2_art")

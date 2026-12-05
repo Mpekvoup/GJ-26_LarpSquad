@@ -36,6 +36,8 @@ signal path_chosen(path: Dictionary)
 enum TileType { EMPTY, TREASURE, EXIT }
 const TYPE_NAMES := ["Empty", "Treasure", "Exit"]
 const ENEMY_NAMES := ["", "Slimes", "Wolves", "Goblins"]
+## Свечение боссов на доске: мини — красно-оранжевое, супер — фиолетовое.
+const BOSS_GLOW := {"mini": Color(1.0, 0.3, 0.05), "super": Color(0.7, 0.2, 1.0)}
 ## Каждый треугольник — группа: NORMAL — 3 обычных врага, STRONG — 1 большой + 2 маленьких.
 enum GroupType { NORMAL, STRONG }
 
@@ -71,6 +73,10 @@ enum GroupType { NORMAL, STRONG }
 @export var enemy_min_distance := 5
 ## Минимум врагов на уровне: enemy_min_count + номер уровня.
 @export var enemy_min_count := 4
+## Боссы сторожат выход: мини-босс на каждом mini_boss_every-м этаже,
+## супербосс на каждом super_boss_every-м (он важнее, если совпали).
+@export var mini_boss_every := 2
+@export var super_boss_every := 5
 ## Шанс усиленной группы (1 большой + 2 маленьких) и прибавка за уровень.
 @export_range(0.0, 1.0) var strong_group_chance := 0.3
 @export_range(0.0, 0.3) var strong_group_chance_per_level := 0.1
@@ -140,10 +146,16 @@ var hero_axial := Vector2i.ZERO
 var exit_axial := Vector2i.ZERO
 ## Карта-развилка (scripts/ui/fork_map.gd), её ставит GameSession. Нет — уровень сразу следующий.
 var fork_map: Node
+## Экран аукциона (scripts/ui/auction.gd) — средняя тропа развилки; ставит GameSession.
+var auction_ui: Node
 ## Тропа, выбранная на развилке: меняет генерацию следующего уровня.
 var _path := {}
 
-## Тропы развилки: на каждой развилке две разные случайные.
+## Средняя тропа развилки — всегда аукцион (обмен карт), уровень после него обычный.
+const AUCTION_PATH := {"id": "auction", "title": "AUCTION", "text": "Trade your cards for new ones",
+	"icon": "auction", "color": Color(0.95, 0.85, 0.5)}
+
+## Боковые тропы развилки: на каждой развилке две разные случайные.
 const PATHS := [
 	{"id": "calm", "title": "QUIET TUNNEL", "text": "Fewer monsters roam here", "icon": "moon",
 		"color": Color(0.55, 0.75, 1.0), "enemies": -2},
@@ -456,6 +468,11 @@ func _generate_level() -> void:
 	while enemies.size() < want and not spots.is_empty():
 		_spawn_enemy(spots.pop_back(), _roll_difficulty(0))
 
+	# Босс встаёт на выход: чтобы спуститься, его надо победить.
+	var boss := boss_for_level(level)
+	if boss != "":
+		_spawn_boss(exit_axial, boss)
+
 	_spawn_props()
 	_vane_spin = TAU * 2.0
 	level_started.emit(level)
@@ -505,6 +522,25 @@ func _spawn_enemy(ax: Vector2i, strength: int) -> void:
 	var node := _make_enemy_marker(strength, group == GroupType.STRONG)
 	node.global_position = tiles_by_axial[ax].center
 	enemies[ax] = {"axial": ax, "strength": strength, "group_type": group, "node": node}
+
+
+## Какой босс на этаже: "super", "mini" или "" (нет босса).
+func boss_for_level(l: int) -> String:
+	if super_boss_every > 0 and l % super_boss_every == 0:
+		return "super"
+	if mini_boss_every > 0 and l % mini_boss_every == 0:
+		return "mini"
+	return ""
+
+
+## Босс — крупный гоблин со свечением, стоит на месте и не ходит.
+func _spawn_boss(ax: Vector2i, kind: String) -> void:
+	var h := hex_radius * (1.05 if kind == "mini" else 1.4)
+	var node: Node3D = FreakModels.make(3, 0, h)
+	add_child(node)
+	node.global_position = tiles_by_axial[ax].center
+	node.set_meta("boss_glow", BOSS_GLOW[kind])
+	enemies[ax] = {"axial": ax, "strength": 3, "group_type": GroupType.NORMAL, "node": node, "boss": kind}
 
 
 func _clear_enemies() -> void:
@@ -618,7 +654,7 @@ func _enemy_phase() -> void:
 func _enemy_move() -> Array:
 	if not enemies_move:
 		return []
-	var movers: Array = enemies.values().filter(func(e): return _is_awake(e) and e.axial != hero_axial)
+	var movers: Array = enemies.values().filter(func(e): return _is_awake(e) and e.axial != hero_axial and not e.has("boss"))
 	# Ближние ходят первыми, чтобы не загораживать дорогу задним.
 	movers.sort_custom(_closer_to_hero)
 	var tw: Tween = null
@@ -678,6 +714,10 @@ func _refresh_enemies() -> void:
 		node.visible = _sees_all() or tiles_by_axial[e.axial].revealed
 		# Враг, который видит героя, слегка светится красным.
 		var mat: StandardMaterial3D = node.get_meta("mat")
+		if node.has_meta("boss_glow"):
+			mat.emission = node.get_meta("boss_glow")
+			mat.emission_energy_multiplier = 0.6
+			continue
 		var awake := _is_awake(e)
 		mat.emission = COL_ENEMY_AWAKE if awake else Color.BLACK
 		mat.emission_energy_multiplier = 0.35 if awake else 0.0
@@ -866,7 +906,7 @@ func _enter_tile(ax: Vector2i) -> void:
 	_refresh_all()
 	_update_status(t)
 	# Карта Sneak: шанс sneak_chance пройти гекс врага без боя.
-	var sneak_try: bool = enemies.has(ax) and hidden_steps > 0
+	var sneak_try: bool = enemies.has(ax) and hidden_steps > 0 and not enemies[ax].has("boss")
 	if sneak_try and _rng.randf() < sneak_chance:
 		_say("You slip past the %s." % enemy_name(enemies[ax].strength).to_lower())
 	elif enemies.has(ax):
@@ -882,12 +922,14 @@ func _enter_tile(ax: Vector2i) -> void:
 		_next_level()
 
 
-## Две разные случайные тропы для развилки.
+## Тропы развилки слева направо: случайная, аукцион (если есть экран), случайная.
 func _fork_options() -> Array:
 	var pool: Array = PATHS.duplicate()
 	var out: Array = []
 	for k in 2:
 		out.append(pool.pop_at(_rng.randi() % pool.size()))
+	if auction_ui:
+		out.insert(1, AUCTION_PATH)
 	return out
 
 
@@ -901,6 +943,8 @@ func _next_level() -> void:
 		var i: int = await fork_map.choose(level + 1, opts)
 		_path = opts[i]
 		path_chosen.emit(_path)
+		if _path.get("id") == "auction" and auction_ui and auction_ui.has_method("run"):
+			await auction_ui.run()
 	level += 1
 	hidden_steps = 0
 	insight_steps = 0

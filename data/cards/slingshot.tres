@@ -1,4 +1,4 @@
-[gd_resource type="Resource" format=3]
+[gd_resource type="Resource" format=3 uid="uid://vwdgbdi3ejix"]
 
 [ext_resource type="Script" uid="uid://db58ne5o1qvbl" path="res://scripts/game/cards/card_data.gd" id="1_card"]
 [ext_resource type="Texture2D" uid="uid://d6h008pfeor8" path="res://data/cards/card_tex/Slingshot-Cardcombat.png" id="2_art"]
@@ -9,6 +9,5 @@ title = "Slingshot"
 description = "Sling a stone: D4 damage. The target is stunned and skips its attack"
 effect = 10
 value = 0
-rarity = 0
 color = Color(0.45, 0.35, 0.25, 1)
 art = ExtResource("2_art")

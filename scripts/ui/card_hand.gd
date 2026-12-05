@@ -9,6 +9,8 @@ extends Node3D
 ## Логики игры здесь нет: что делать с картой, решает GameSession.
 
 signal card_clicked(index: int)
+## Правый клик по карте — пожертвовать её ради маны (решает GameSession).
+signal card_sacrificed(index: int)
 
 const Sfx = preload("res://scripts/game/sfx.gd")
 
@@ -18,7 +20,7 @@ var camera: Camera3D
 ## Ширина карты, м (высота — в 1.5 раза больше, как у арта 256×384).
 @export var card_width := 0.09
 ## Расстояние от камеры до карт, м.
-@export var distance := 0.3
+@export var distance := 0.36
 ## Шаг между картами (меньше ширины — карты чуть перекрываются).
 @export var spacing := 0.082
 ## Сколько высоты карты прячется за нижним краем экрана (0..1).
@@ -46,6 +48,11 @@ var _hover := -1
 var _dealt := false   ## До раздачи карты ждут за нижним краем экрана.
 var _time := 0.0
 var _selected: Resource = null   ## Поднятая карта (меч перед ударом) — стоит приподнятой.
+## Подсказка у курсора при наведении на карту: func(index) -> String ("" — не показывать).
+## Задаёт GameSession (в бою: «ЛКМ — использовать, ПКМ — пожертвовать»).
+var hint_provider: Callable
+var _tip_layer: CanvasLayer
+var _tip: Label
 
 
 ## Перерисовать руку. cards — массив CardData.
@@ -161,6 +168,7 @@ func _input(event: InputEvent) -> void:
 			Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if i >= 0 and _enabled else Input.CURSOR_ARROW)
 			if i >= 0 and _enabled:
 				Sfx.play("ui_hover")
+		_update_tip(event.position)
 		if i >= 0:
 			get_viewport().set_input_as_handled()  # под картой гексы не подсвечиваются
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
@@ -170,6 +178,83 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()  # клик по карте не уходит на поле
 		if _enabled:
 			card_clicked.emit(i)
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+		var i := _pick(event.position)
+		if i < 0:
+			return
+		get_viewport().set_input_as_handled()
+		if _enabled:
+			card_sacrificed.emit(i)
+		_update_tip(event.position)
+
+
+## Подсказка у курсора: текст от hint_provider для карты под мышью.
+func _update_tip(mouse: Vector2) -> void:
+	var text := ""
+	if _hover >= 0 and _enabled and hint_provider.is_valid():
+		text = hint_provider.call(_hover)
+	if text == "":
+		if _tip:
+			_tip.visible = false
+		return
+	if _tip == null:
+		_tip_layer = CanvasLayer.new()
+		_tip_layer.layer = 30
+		add_child(_tip_layer)
+		_tip = Label.new()
+		_tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var sf := SystemFont.new()
+		sf.font_names = PackedStringArray(["Palatino Linotype", "Constantia", "Georgia", "serif"])
+		sf.font_weight = 700
+		_tip.add_theme_font_override("font", sf)
+		_tip.add_theme_font_size_override("font_size", 18)
+		_tip.add_theme_color_override("font_color", Color(1.0, 0.85, 0.5))
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.05, 0.035, 0.03, 0.9)
+		sb.border_color = Color(1.0, 0.78, 0.3, 0.8)
+		sb.set_border_width_all(2)
+		sb.set_corner_radius_all(6)
+		sb.set_content_margin_all(8)
+		_tip.add_theme_stylebox_override("normal", sb)
+		_tip_layer.add_child(_tip)
+	_tip.text = text
+	_tip.visible = true
+	_tip.reset_size()
+	# Над курсором (карты внизу экрана), не вылезая за края.
+	var vp := get_viewport().get_visible_rect().size
+	var p := mouse + Vector2(-_tip.size.x * 0.5, -_tip.size.y - 24.0)
+	_tip.position = Vector2(clampf(p.x, 6.0, vp.x - _tip.size.x - 6.0), maxf(6.0, p.y))
+
+
+## Карта сгорает: вспыхивает голубым, крутится, взлетает и исчезает.
+## Убирает её из руки сразу, чтобы set_cards не трогал улетающую карту.
+func burn(card: Resource) -> void:
+	var idx := -1
+	for i in _cards.size():
+		if _cards[i].data == card:
+			idx = i
+			break
+	if idx < 0:
+		return
+	var c: Dictionary = _cards[idx]
+	_cards.remove_at(idx)
+	_hover = -1
+	if _tip:
+		_tip.visible = false
+	var root: Node3D = c.root
+	var flash := OmniLight3D.new()
+	flash.light_color = Color(0.35, 0.6, 1.0)
+	flash.light_energy = 2.5
+	flash.omni_range = card_width * 2.5
+	root.add_child(flash)
+	flash.position.z = 0.03
+	var tw := root.create_tween().set_parallel(true)
+	tw.tween_property(root, "position", root.position + Vector3(0, card_width * 0.9, 0.02), 0.4) 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(root, "rotation:z", root.rotation.z + TAU * 0.5, 0.4)
+	tw.tween_property(root, "scale", Vector3.ONE * 0.01, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	tw.tween_property(flash, "light_energy", 0.0, 0.4)
+	tw.chain().tween_callback(root.queue_free)
+	_apply_colors()
 
 
 ## Карта под курсором: луч из камеры пересекается с плоскостью каждой карты;
@@ -336,6 +421,7 @@ func _value_text(card: Resource) -> String:
 		9: return "DODGE"
 		10: return _d4(card.value) + " STUN"
 		11: return _d4(card.value) + " DMG"
+		12: return "%d x3 POISON" % card.value
 		_: return ""
 
 

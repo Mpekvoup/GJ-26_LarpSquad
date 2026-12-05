@@ -1,9 +1,9 @@
 extends CanvasLayer
-## Развилка после уровня: карта с двумя тропами — налево и направо.
+## Развилка после уровня: карта с тропами — налево, (прямо) и направо.
 ##
-## choose(level, options) — показать карту и ждать выбора; возвращает индекс
-## (0 — левая тропа, 1 — правая). options — два словаря {title, text, icon, color}
-## (их собирает hex_board._fork_options()). Тропы прорисовываются пунктиром от
+## choose(level, options) — показать карту и ждать выбора; возвращает индекс тропы
+## слева направо. options — 2 или 3 словаря {title, text, icon, color}
+## (их собирает hex_board._fork_options(); посередине — аукцион). Тропы прорисовываются пунктиром от
 ## фигурки героя, наведение подсвечивает путь, клик / ←→ + Enter — выбор,
 ## после выбора фишка героя идёт по тропе и карта гаснет.
 
@@ -24,7 +24,7 @@ var _level := 1
 var _open := false
 var _chosen := -1
 var _hover := -1
-var _hover_k: Array[float] = [0.0, 0.0]
+var _hover_k: Array[float] = [0.0, 0.0, 0.0]
 var _draw_t := 0.0      ## 0..1 — насколько прорисованы тропы
 var _walk := 0.0        ## 0..1 — фишка героя на выбранной тропе
 var _alpha := 0.0
@@ -53,7 +53,7 @@ func choose(level: int, options: Array) -> int:
 	_level = level
 	_chosen = -1
 	_hover = -1
-	_hover_k = [0.0, 0.0]
+	_hover_k = [0.0, 0.0, 0.0]
 	_draw_t = 0.0
 	_walk = 0.0
 	_alpha = 0.0
@@ -86,7 +86,7 @@ func _process(delta: float) -> void:
 	if not _open:
 		return
 	_time += delta
-	for k in 2:
+	for k in _options.size():
 		var target := 1.0 if (k == _hover or k == _chosen) else 0.0
 		_hover_k[k] = move_toward(_hover_k[k], target, delta * 6.0)
 	_root.queue_redraw()
@@ -98,9 +98,12 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.echo):
 		return
 	var k := (event as InputEventKey).keycode
+	var last := _options.size() - 1
 	if k in [KEY_LEFT, KEY_A]:
-		_set_hover(0)
+		_set_hover(0 if _hover < 0 else maxi(0, _hover - 1))
 	elif k in [KEY_RIGHT, KEY_D]:
+		_set_hover(last if _hover < 0 else mini(last, _hover + 1))
+	elif k in [KEY_UP, KEY_W] and last == 2:
 		_set_hover(1)
 	elif k in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE] and _hover >= 0:
 		_picked.emit(_hover)
@@ -126,23 +129,33 @@ func _set_hover(i: int) -> void:
 	_hover = i
 
 
-## Левая или правая половина карты (выше стартовой точки — по тропам/узлам).
+## Тропа под курсором: ближайший по горизонтали узел (выше стартовой точки).
 func _side_at(p: Vector2) -> int:
 	var c := _layout()
 	if p.y > c.start.y + NODE_R * 1.5:
 		return -1
-	return 0 if p.x < c.start.x else 1
+	var best := -1
+	var best_d := INF
+	for i in c.ends.size():
+		var d := absf(p.x - (c.ends[i] as Vector2).x)
+		if d < best_d:
+			best_d = d
+			best = i
+	return best
 
 
 func _layout() -> Dictionary:
 	var size := _root.size
 	var cx := size.x * 0.5
 	var start := Vector2(cx, size.y * 0.72)
-	var dx := minf(size.x * 0.22, 380.0)
-	return {
-		"start": start,
-		"ends": [Vector2(cx - dx, size.y * 0.46), Vector2(cx + dx, size.y * 0.46)],
-	}
+	var ends: Array = []
+	if _options.size() >= 3:
+		var dx := minf(size.x * 0.3, 520.0)
+		ends = [Vector2(cx - dx, size.y * 0.5), Vector2(cx, size.y * 0.44), Vector2(cx + dx, size.y * 0.5)]
+	else:
+		var dx := minf(size.x * 0.22, 380.0)
+		ends = [Vector2(cx - dx, size.y * 0.46), Vector2(cx + dx, size.y * 0.46)]
+	return {"start": start, "ends": ends}
 
 
 func _bez(a: Vector2, b: Vector2, t: float) -> Vector2:
@@ -172,7 +185,7 @@ func _draw_map() -> void:
 	_text("THE PATH SPLITS", Vector2(size.x * 0.5, size.y * 0.11), 44, Color(COL_GOLD, a))
 	_text("Level %d — choose your way" % _level, Vector2(size.x * 0.5, size.y * 0.11 + 40), 20, Color(COL_INK, 0.8 * a))
 	# Тропы.
-	for i in 2:
+	for i in _options.size():
 		var end: Vector2 = c.ends[i]
 		var opt: Dictionary = _options[i]
 		var col: Color = opt.get("color", COL_INK)
@@ -199,7 +212,7 @@ func _draw_map() -> void:
 		_root.draw_circle(end, r, Color(0.08, 0.06, 0.05, 0.95 * na))
 		_root.draw_arc(end, r, 0.0, TAU, 48, Color(col.lerp(Color.WHITE, 0.2 * h), na), 3.0, true)
 		_icon(str(opt.get("icon", "")), end, r * 0.55, Color(col, na))
-		var side := "<  LEFT" if i == 0 else "RIGHT  >"
+		var side := "<  LEFT" if i == 0 else ("RIGHT  >" if i == _options.size() - 1 else "STRAIGHT")
 		_text(side, end + Vector2(0, -r - 100), 15, Color(COL_INK, 0.6 * na))
 		_text(str(opt.get("title", "")), end + Vector2(0, -r - 70), 26, Color(col.lerp(COL_INK, 0.35 - 0.35 * h), na))
 		_text(str(opt.get("text", "")), end + Vector2(0, -r - 32), 18, Color(COL_INK, 0.85 * na), 320.0)
@@ -253,6 +266,15 @@ func _icon(kind: String, c: Vector2, s: float, col: Color) -> void:
 			_root.draw_circle(c + Vector2(-s * 0.45, -s * 0.2), s * 0.52, col)
 			_root.draw_circle(c + Vector2(s * 0.45, -s * 0.2), s * 0.52, col)
 			_root.draw_colored_polygon(PackedVector2Array([c + Vector2(-s * 0.95, 0.0), c + Vector2(s * 0.95, 0.0), c + Vector2(0, s * 0.95)]), col)
+		"auction":
+			# Молоток аукциониста над монетой.
+			_root.draw_circle(c + Vector2(0, s * 0.45), s * 0.55, col)
+			_root.draw_circle(c + Vector2(0, s * 0.45), s * 0.32, dark)
+			var hx := Transform2D(-0.6, c + Vector2(s * 0.1, -s * 0.35))
+			_root.draw_set_transform_matrix(hx)
+			_root.draw_rect(Rect2(Vector2(-s * 0.55, -s * 0.25), Vector2(s * 1.1, s * 0.5)), col)
+			_root.draw_rect(Rect2(Vector2(-s * 0.1, s * 0.25), Vector2(s * 0.2, s * 0.75)), col)
+			_root.draw_set_transform_matrix(Transform2D.IDENTITY)
 		"card":
 			var pts := PackedVector2Array()
 			for v in [Vector2(-0.6, -0.9), Vector2(0.6, -0.9), Vector2(0.6, 0.9), Vector2(-0.6, 0.9)]:

@@ -14,7 +14,7 @@ enum Mode { IDLE, TALK, SAY }
 @export var speaker := "Dungeon Master"
 ## Вступительный разговор (HexBoard запускает его после пролёта камеры).
 @export_multiline var intro_lines: PackedStringArray = [
-	"Ah... a new hero at my table.",
+	"This is my table.",
 	"Find the way down. The weathervane points to it, or to gold if you click it.",
 	"Play your cards wisely. Let us begin.",
 ]
@@ -25,6 +25,10 @@ enum Mode { IDLE, TALK, SAY }
 @export var font: Font
 ## Кто говорит — на него показывает стрелка (маска DM на столе).
 @export var speaker_target: Node3D
+## Голос DM: звучит, пока печатается реплика (клип зациклен, каждый раз с нового места).
+@export var voice: AudioStream = preload("res://assets/audio/u_kd8rp665k9-sans-voice-298734.mp3")
+@export var voice_pitch := 0.4
+@export var voice_volume_db := -4.0
 
 var _panel: VBoxContainer
 var _text: Label
@@ -37,11 +41,18 @@ var _typing := false
 var _shown := 0.0
 var _hold := 0.0
 var _fade: Tween
+var _voice: AudioStreamPlayer
+var _voice_tw: Tween
 
 
 func _ready() -> void:
 	layer = 20
 	_build()
+	_voice = AudioStreamPlayer.new()
+	_voice.stream = voice
+	_voice.pitch_scale = voice_pitch
+	_voice.volume_db = voice_volume_db
+	add_child(_voice)
 	_panel.hide()
 	get_viewport().size_changed.connect(_layout)
 
@@ -95,6 +106,7 @@ func _type(text: String) -> void:
 	_text.visible_characters = 0
 	_shown = 0.0
 	_typing = true
+	_voice_start()
 	_hint.modulate.a = 0.0
 	_layout()
 	_layout.call_deferred()
@@ -103,6 +115,28 @@ func _type(text: String) -> void:
 func _finish_typing() -> void:
 	_typing = false
 	_text.visible_characters = -1
+	_voice_stop()
+
+
+## Голос: с случайного места клипа, чуть разная высота — реплики звучат по-разному.
+func _voice_start() -> void:
+	if _voice == null or _voice.stream == null:
+		return
+	if _voice_tw:
+		_voice_tw.kill()
+	_voice.volume_db = voice_volume_db
+	_voice.pitch_scale = voice_pitch * randf_range(0.95, 1.05)
+	_voice.play(randf() * maxf(0.0, _voice.stream.get_length() - 0.5))
+
+
+func _voice_stop() -> void:
+	if _voice == null or not _voice.playing:
+		return
+	if _voice_tw:
+		_voice_tw.kill()
+	_voice_tw = create_tween()
+	_voice_tw.tween_property(_voice, "volume_db", -40.0, 0.12)
+	_voice_tw.tween_callback(_voice.stop)
 
 
 func _end_say() -> void:
@@ -148,6 +182,7 @@ func _input(event: InputEvent) -> void:
 	if skip:
 		_lines.clear()
 		_typing = false
+		_voice_stop()
 		_next_line()
 	elif _typing:
 		_finish_typing()

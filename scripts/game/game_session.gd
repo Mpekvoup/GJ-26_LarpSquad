@@ -19,6 +19,10 @@ const DeathScreen = preload("res://scripts/ui/death_screen.gd")
 const PauseMenu = preload("res://scripts/ui/pause_menu.gd")
 const Sfx = preload("res://scripts/game/sfx.gd")
 const ForkMap = preload("res://scripts/ui/fork_map.gd")
+const Auction = preload("res://scripts/ui/auction.gd")
+const CardLibrary = preload("res://scripts/ui/card_library.gd")
+const CardDeck = preload("res://scripts/ui/card_deck.gd")
+const DeckScreen = preload("res://scripts/ui/deck_screen.gd")
 const ManaBar = preload("res://scripts/ui/mana_bar.gd")
 
 @export var board: Node3D
@@ -33,6 +37,8 @@ const ManaBar = preload("res://scripts/ui/mana_bar.gd")
 @export var max_hp := 12
 @export var base_attack := 3
 @export var hand_limit := 8
+## Колода (3D-стопка слева снизу): сюда уходят награды, не влезшие в руку.
+@export var deck_limit := 16
 @export var start_hand := 3
 
 @export_group("Rewards")
@@ -46,6 +52,9 @@ const ManaBar = preload("res://scripts/ui/mana_bar.gd")
 
 var hp := 12
 var hand: Array = []
+var deck: Array = []   ## карты в колоде (до deck_limit)
+var _deck3d: Node3D
+var _deck_screen: Node
 var attack_bonus := 0
 var defense_bonus := 0
 ## Заряд на следующий удар в бою (карта Ricochet).
@@ -84,6 +93,7 @@ var _chests_opened := 0
 const EXTRA_CARDS := [
 	preload("res://data/cards/slingshot.tres"),
 	preload("res://data/cards/bow.tres"),
+	preload("res://data/cards/poison.tres"),
 ]
 ## Карты атаки: выбираются кликом, бьют кликом по врагу.
 const ATTACKS := [CardData.Effect.SWORD, CardData.Effect.FIREBALL, CardData.Effect.SLINGSHOT, CardData.Effect.BOW]
@@ -134,6 +144,8 @@ func _process(_delta: float) -> void:
 	if _hand_ui and board:
 		var free: bool = battle.awaiting_input() if _in_battle() else not board.is_busy()
 		_hand_ui.set_enabled(not _dead and free)
+		if _deck3d:
+			_deck3d.set_enabled(not _dead and free)
 	if _mana_ui:
 		_mana_ui.set_shown(_in_battle() and not _dead)
 
@@ -159,7 +171,7 @@ func play_card(index: int) -> void:
 		_show("Not in the middle of a fight")
 		Sfx.play("error")
 		return
-	if not _in_battle() and (card.effect in ATTACKS or card.effect in [CardData.Effect.RICOCHET, CardData.Effect.DODGE]):
+	if not _in_battle() and (card.effect in ATTACKS or card.effect in [CardData.Effect.RICOCHET, CardData.Effect.DODGE, CardData.Effect.POISON]):
 		_show("Only in a fight")
 		Sfx.play("error")
 		return
@@ -186,6 +198,10 @@ func play_card(index: int) -> void:
 				return
 			board.set_move_range(card.value)
 		CardData.Effect.SNEAK:
+			if _in_battle() and battle.is_boss_fight():
+				_show("There is no running from this fight.")
+				Sfx.play("error")
+				return
 			if _in_battle():
 				# В бою Sneak — попытка побега с арены (50 на 50); карта тратится в любом случае.
 				spend_mana(card.mana_cost)
@@ -208,6 +224,8 @@ func play_card(index: int) -> void:
 				_show("Ricochet is already charged")
 				return
 			ricochet = true
+		CardData.Effect.POISON:
+			battle.throw_poison(card.value, 3)
 		CardData.Effect.DODGE:
 			if dodge:
 				_show("Dodge is already ready")
@@ -233,6 +251,88 @@ func _visible_hand() -> Array:
 func _on_card_clicked(i: int) -> void:
 	if i >= 0 and i < _shown.size():
 		play_card(hand.find(_shown[i]))
+
+
+## Подсказка при наведении на карту в бою: что делают левый и правый клик.
+func _card_hint(i: int) -> String:
+	if _dead or not _in_battle() or i < 0 or i >= _shown.size():
+		return ""
+	var card: CardData = _shown[i]
+	var use := "LEFT CLICK — USE"
+	if card.mana_cost > 0 and mana < card.mana_cost and armed != card:
+		use = "LEFT CLICK — USE (needs %d mana)" % card.mana_cost
+	var sac := "RIGHT CLICK — SACRIFICE  +1 MANA"
+	if card == sword_card:
+		sac = "The sword cannot be sacrificed"
+	elif mana >= max_mana:
+		sac = "RIGHT CLICK — SACRIFICE (mana is full)"
+	return use + "
+" + sac
+
+
+## Правый клик по карте на арене: карта сгорает и даёт 1 ману. Меч не жертвуется.
+func _on_card_sacrificed(i: int) -> void:
+	if _dead or i < 0 or i >= _shown.size():
+		return
+	if not _in_battle():
+		_show("Sacrifice cards for mana only in a fight.")
+		Sfx.play("error")
+		return
+	if not battle.awaiting_input():
+		return
+	var card: CardData = _shown[i]
+	if card == sword_card:
+		_show("The sword cannot be sacrificed.")
+		Sfx.play("error")
+		return
+	if mana >= max_mana:
+		_show("Your mana is already full.")
+		Sfx.play("error")
+		if _mana_ui:
+			_mana_ui.deny()
+		return
+	if armed == card:
+		arm(null)
+	_hand_ui.burn(card)
+	hand.erase(card)
+	var got := gain_mana(1)
+	Sfx.play("fire_cast", -4.0, 1.5)
+	Sfx.play("quest_tick", 2.0, 1.4)
+	battle.mana_popup(got)
+	_refresh_ui()
+
+
+## Клик по колоде: экран колоды (только на доске, не посреди боя).
+func _on_deck_clicked() -> void:
+	if _dead:
+		return
+	if _in_battle():
+		_show("Not in the middle of a fight.")
+		Sfx.play("error")
+		return
+	_deck_screen.open()
+
+
+## Взять карту из колоды в руку. false — рука полна.
+func take_from_deck(i: int) -> bool:
+	if i < 0 or i >= deck.size() or _card_count() >= hand_limit:
+		return false
+	hand.append(deck[i])
+	deck.remove_at(i)
+	_refresh_ui()
+	return true
+
+
+## Отложить карту из руки в колоду (меч нельзя). false — колода полна.
+func put_in_deck(card: CardData) -> bool:
+	if card == sword_card or not hand.has(card) or deck.size() >= deck_limit:
+		return false
+	if armed == card:
+		arm(null)
+	hand.erase(card)
+	deck.append(card)
+	_refresh_ui()
+	return true
 
 
 func add_card(card: CardData) -> bool:
@@ -303,17 +403,24 @@ func _random_card(rare_chance: float) -> CardData:
 func _give_cards(count: int, rare_chance: float) -> String:
 	var got: Array[String] = []
 	var lost := 0
+	var to_deck: Array[String] = []
 	for i in count:
 		var c := _random_card(rare_chance)
 		if add_card(c):
 			got.append(c.title)
+		elif deck.size() < deck_limit:
+			# Рука полна — карта уходит в колоду.
+			deck.append(c)
+			to_deck.append(c.title)
 		else:
 			lost += 1
 	var txt := ""
 	if not got.is_empty():
 		txt = "Got: " + ", ".join(got)
+	if not to_deck.is_empty():
+		txt += ("  ·  " if txt else "") + "to the deck: " + ", ".join(to_deck)
 	if lost > 0:
-		txt += ("  ·  " if txt else "") + "hand is full, %d card(s) lost" % lost
+		txt += ("  ·  " if txt else "") + "hand and deck are full, %d card(s) lost" % lost
 	return txt
 
 
@@ -342,6 +449,9 @@ func _on_level_started(level: int) -> void:
 	if level > 1:
 		_show("Level %d" % level)
 		Sfx.play("level")
+	match board.boss_for_level(level):
+		"mini": _show("A warlord guards the way down. Beat him to descend.", 3.5)
+		"super": _show("The Dread King waits at the stairs. Prepare yourself.", 3.5)
 
 
 func _on_tile_entered(tile: Dictionary, first_time: bool) -> void:
@@ -374,6 +484,15 @@ func _in_battle() -> bool:
 
 func _on_group_defeated(group: Dictionary) -> void:
 	_packs_slain += 1
+	# Босс: больше карт и лучше; за супербосса ещё и лечение.
+	if group.has("boss"):
+		var superb: bool = group.boss == "super"
+		if superb:
+			hp = mini(max_hp, hp + 10)
+			Sfx.play("heal")
+		_show("%s falls!  %s" % [group.name, _give_cards(3 if superb else 2, 1.0 if superb else 0.6)], 3.5)
+		_refresh_ui()
+		return
 	var s: int = group.strength
 	var rare: float = rare_chance_by_strength[s - 1] if s - 1 < rare_chance_by_strength.size() else 0.5
 	_show("The %s are beaten.  %s" % [str(group.name).to_lower(), _give_cards(1, rare)])
@@ -497,9 +616,20 @@ func _build_ui() -> void:
 	# 3D-карты висят на камере: всегда в кадре, и на них действует постобработка.
 	_hand_ui = CardHand.new()
 	_hand_ui.card_clicked.connect(_on_card_clicked)
+	_hand_ui.card_sacrificed.connect(_on_card_sacrificed)
+	_hand_ui.hint_provider = _card_hint
 	var cam: Camera3D = board.camera if board else get_viewport().get_camera_3d()
 	_hand_ui.camera = cam
 	cam.add_child.call_deferred(_hand_ui)
+	# Колода слева снизу: парит на камере, клик — экран колоды.
+	_deck3d = CardDeck.new()
+	_deck3d.camera = cam
+	_deck3d.max_cards = deck_limit
+	_deck3d.clicked.connect(_on_deck_clicked)
+	cam.add_child.call_deferred(_deck3d)
+	_deck_screen = DeckScreen.new()
+	_deck_screen.session = self
+	add_child(_deck_screen)
 	# Карты раздаются, когда камера закончила подлёт к столу.
 	var intro: Node = board.intro if board else null
 	if intro and intro.get("enabled") and intro.has_signal("finished"):
@@ -533,8 +663,17 @@ func _build_ui() -> void:
 		var fork: Node = ForkMap.new()
 		add_child(fork)
 		board.fork_map = fork
+		var auction: Node = Auction.new()
+		auction.session = self
+		add_child(auction)
+		board.auction_ui = auction
 
 	# Меню паузы (кнопка MENU / Esc): продолжить, в главное меню, выйти.
+	# Библиотека карт: кнопка CARDS рядом с MENU, клавиша L.
+	var library: Node = CardLibrary.new()
+	library.session = self
+	add_child(library)
+
 	var pause := PauseMenu.new()
 	pause.session = self
 	add_child(pause)
@@ -548,6 +687,8 @@ func _style_label(l: Label, size: int) -> void:
 
 
 func _refresh_ui() -> void:
+	if _deck3d:
+		_deck3d.set_count(deck.size())
 	if _hand_ui:
 		_shown = _visible_hand()
 		_hand_ui.set_cards(_shown)

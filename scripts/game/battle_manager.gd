@@ -62,7 +62,10 @@ const COL_PLAYER := Color(1.0, 0.75, 0.3)
 const FreakModels = preload("res://scripts/game/freak_models.gd")
 const COL_ENEMY := Color(0.8, 0.1, 0.05)
 const COL_HOVER := Color(1.0, 0.6, 0.3)
+## Имена боссов (по виду: мини / супер).
+const BOSS_NAMES := {"mini": "The Goblin Warlord", "super": "The Dread King"}
 const COL_FIRE := Color(1.0, 0.3, 0.05)
+const COL_POISON := Color(0.55, 1.0, 0.2)
 const COL_ARROW := Color(0.55, 1.0, 0.6)
 const COL_STONE := Color(1.0, 0.8, 0.45)
 const Sfx = preload("res://scripts/game/sfx.gd")
@@ -104,6 +107,8 @@ func awaiting_input() -> bool:
 ## Напавший треугольник: начинает бой или встаёт в очередь текущего.
 func register(enemy: Dictionary) -> void:
 	board.take_enemy(enemy)
+	if enemy.has("boss"):
+		_say("%s blocks the way down!" % BOSS_NAMES[enemy.boss])
 	groups.append(_make_group(enemy))
 	if active:
 		_update_ui()
@@ -115,6 +120,8 @@ func register(enemy: Dictionary) -> void:
 # ---------------------------------------------------------------- группы
 
 func _make_group(enemy: Dictionary) -> Dictionary:
+	if enemy.has("boss"):
+		return _make_boss_group(enemy)
 	var s: int = clampi(enemy.strength, 1, 3)
 	var type: int = enemy.get("group_type", board.GroupType.NORMAL)
 	var kinds := ["normal", "normal", "normal"]
@@ -133,6 +140,37 @@ func _make_group(enemy: Dictionary) -> Dictionary:
 		"state": State.QUEUED,
 		"source": enemy,   ## треугольник с карты
 	}
+
+
+## Босс: мини — один крупный гоблин; супер — ещё крупнее, с двумя гоблинами-стражами.
+## Здоровье растёт с этажом. Боссов не оглушить, а с их арены не сбежать.
+func _make_boss_group(enemy: Dictionary) -> Dictionary:
+	var kind: String = enemy.boss
+	var lvl: int = board.level
+	var units: Array[Dictionary] = []
+	if kind == "super":
+		var hp := 26 + 2 * lvl
+		units.append({"kind": "boss", "size_k": 0.3, "hp": hp, "max_hp": hp, "dmg": 4, "node": null, "label": null})
+		for i in 2:
+			var mhp := 3 + normal_hp_bonus
+			units.append({"kind": "normal", "hp": mhp, "max_hp": mhp, "dmg": 2, "node": null, "label": null})
+	else:
+		var hp := 12 + lvl
+		units.append({"kind": "boss", "size_k": 0.22, "hp": hp, "max_hp": hp, "dmg": 3, "node": null, "label": null})
+	return {
+		"type": board.GroupType.NORMAL,
+		"strength": 3,
+		"name": BOSS_NAMES[kind],
+		"boss": kind,
+		"units": units,
+		"state": State.QUEUED,
+		"source": enemy,
+	}
+
+
+## Идёт бой с боссом (с такой арены не сбежать).
+func is_boss_fight() -> bool:
+	return active and groups.any(func(g): return g.has("boss"))
 
 
 func _current() -> Dictionary:
@@ -233,6 +271,8 @@ func _turn(target: Dictionary) -> void:
 		if got > 0:
 			Sfx.play("quest_tick", 2.0, 1.4)
 			_popup_at(_player.global_position + Vector3.UP * _radius * 0.32, "+%d MANA" % got, Color(0.4, 0.7, 1.0))
+	# Отрава (карта Poison) жжёт врагов в конце хода героя.
+	await _poison_tick(g)
 	# Если кто-то погиб — даём эффекту исчезновения доиграть.
 	await get_tree().create_timer(0.55 if _alive(g).is_empty() else 0.15).timeout
 	if _alive(g).is_empty():
@@ -738,7 +778,7 @@ func _cast_shots(targets: Array, damage: int, kind: String) -> void:
 			_popup(u, "-%d" % damage, COL_ARROW if arrow else COL_STONE)
 			if i > 0:
 				_popup_at(u.label.global_position + Vector3.UP * 0.07, "RICOCHET x%d" % (i + 1), Color(1.0, 0.85, 0.35))
-			if not arrow and u.hp > 0:
+			if not arrow and u.hp > 0 and u.kind != "boss":
 				u.stunned = true
 			_update_unit(u)
 			if u.hp > 0:
@@ -1073,6 +1113,111 @@ func _popup(u: Dictionary, text: String, color: Color) -> void:
 	_popup_at(u.label.global_position + Vector3.UP * 0.03, text, color)
 
 
+## Карта Poison: герой бросает флакон в центр группы — зелёный всплеск,
+## каждый живой враг отравлен на turns ходов (dmg урона в конце каждого хода героя).
+func throw_poison(dmg: int, turns: int) -> void:
+	var g := _current()
+	if g.is_empty() or not is_instance_valid(_player):
+		return
+	var foes := _alive(g)
+	if foes.is_empty():
+		return
+	var to := Vector3.ZERO
+	for u in foes:
+		to += (u.node as Node3D).global_position
+	to /= foes.size()
+	var from := _player.global_position + Vector3.UP * _radius * 0.12
+	var flask := MeshInstance3D.new()
+	var sph := SphereMesh.new()
+	sph.radius = _radius * 0.035
+	sph.height = _radius * 0.07
+	flask.mesh = sph
+	flask.material_override = _flat_mat(COL_POISON)
+	add_child(flask)
+	flask.global_position = from
+	Sfx.play("swing", 0.0, 1.6)
+	var tw := create_tween()
+	var h := _radius * 0.35
+	tw.tween_method(func(k: float):
+		if is_instance_valid(flask):
+			flask.global_position = from.lerp(to, k) + Vector3.UP * sin(PI * k) * h
+			flask.rotation.z = k * TAU * 1.5, 0.0, 1.0, 0.45)
+	await tw.finished
+	flask.queue_free()
+	Sfx.play("stone_hit", 0.0, 0.7)
+	Sfx.play("fire_cast", -6.0, 0.6)
+	_poison_splash(to)
+	for u in foes:
+		if u.hp > 0:
+			u.poison = turns
+			u.poison_dmg = dmg
+			_popup(u, "POISONED", COL_POISON)
+			_tint_poison(u, true)
+
+
+## Зелёный всплеск флакона: вспышка света и расходящееся светящееся кольцо по полу.
+func _poison_splash(at: Vector3) -> void:
+	var r := _radius
+	var root := Node3D.new()
+	add_child(root)
+	root.global_position = at + Vector3.UP * 0.01
+	var light := OmniLight3D.new()
+	light.light_color = COL_POISON
+	light.light_energy = 3.0
+	light.omni_range = r * 1.0
+	root.add_child(light)
+	var ring := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = r * 0.08
+	tm.outer_radius = r * 0.1
+	ring.mesh = tm
+	ring.material_override = _glow_mat(COL_POISON, 2.0)
+	root.add_child(ring)
+	ring.scale = Vector3.ONE * 0.2
+	var tw := root.create_tween().set_parallel(true)
+	tw.tween_property(ring, "scale", Vector3(5.0, 1.0, 5.0), 0.45).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tw.tween_property(light, "light_energy", 0.0, 0.6)
+	tw.chain().tween_property(ring, "scale", Vector3(5.0, 0.01, 5.0), 0.15)
+	tw.chain().tween_callback(root.queue_free)
+
+
+## Конец хода героя: отравленные теряют здоровье.
+func _poison_tick(g: Dictionary) -> void:
+	var any := false
+	for u in g.units:
+		if u.hp <= 0 or u.get("poison", 0) <= 0:
+			continue
+		any = true
+		u.poison -= 1
+		u.hp -= int(u.get("poison_dmg", 1))
+		_popup(u, "-%d" % int(u.get("poison_dmg", 1)), COL_POISON)
+		if u.poison <= 0 and u.hp > 0:
+			_tint_poison(u, false)
+		_update_unit(u)
+	if any:
+		Sfx.play("hurt", -8.0, 1.5)
+		await get_tree().create_timer(0.35).timeout
+
+
+## Зелёное свечение отравленного врага.
+func _tint_poison(u: Dictionary, on: bool) -> void:
+	if not is_instance_valid(u.node) or not (u.node as Node).has_meta("mat"):
+		return
+	var m: StandardMaterial3D = u.node.get_meta("mat")
+	if on:
+		m.emission = COL_POISON
+		m.emission_energy_multiplier = 0.45
+	elif u.kind != "boss":
+		m.emission = Color.BLACK
+		m.emission_energy_multiplier = 0.0
+
+
+## Всплывашка «+N MANA» над героем (жертва карты, мана за атаку).
+func mana_popup(n: int) -> void:
+	if n > 0 and is_instance_valid(_player):
+		_popup_at(_player.global_position + Vector3.UP * _radius * 0.32, "+%d MANA" % n, Color(0.4, 0.7, 1.0))
+
+
 func _popup_at(start: Vector3, text: String, color: Color) -> void:
 	var l := Label3D.new()
 	l.text = text
@@ -1397,6 +1542,10 @@ func _spawn_units(g: Dictionary) -> void:
 		add_child(mi)
 		mi.global_position = pos + Vector3.UP * 0.011
 		mi.rotation.y = atan2(_forward.x, _forward.z)
+		if u.kind == "boss" and mi.has_meta("mat"):
+			var bm: StandardMaterial3D = mi.get_meta("mat")
+			bm.emission = Color(0.7, 0.2, 1.0) if g.get("boss") == "super" else Color(1.0, 0.3, 0.05)
+			bm.emission_energy_multiplier = 0.5
 		var label := Label3D.new()
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		label.alpha_cut = Label3D.ALPHA_CUT_DISCARD   # обычная прозрачность пропадает в постобработке
@@ -1417,7 +1566,8 @@ func _update_unit(u: Dictionary) -> void:
 		if is_same(_hover, u):
 			_set_hover({})
 		return
-	u.label.text = "%s %d/%d" % ["BIG" if u.kind == "big" else "", u.hp, u.max_hp]
+	var tag := "BOSS" if u.kind == "boss" else ("BIG" if u.kind == "big" else "")
+	u.label.text = "%s %d/%d" % [tag, u.hp, u.max_hp]
 
 
 ## Материал плиток основного поля (с их текстурой).
@@ -1430,6 +1580,8 @@ func _tiles_material() -> Material:
 
 
 func _unit_size(u: Dictionary) -> float:
+	if u.has("size_k"):
+		return _radius * float(u.size_k)
 	return _radius * (0.16 if u.kind == "big" else 0.1)
 
 
@@ -1459,7 +1611,7 @@ func _build_ui() -> void:
 	add_child(_ui)
 	_title = _label(22, COL_EDGE, 110)
 	_hint = _label(14, Color(1, 0.85, 0.7, 0.85), 142)
-	_hint.text = "PICK AN ATTACK CARD, CLICK AN ENEMY — DAMAGE IS A D4 ROLL"
+	_hint.text = "PICK AN ATTACK CARD, CLICK AN ENEMY  ·  RIGHT-CLICK A CARD: SACRIFICE IT FOR +1 MANA"
 
 
 func _label(size: int, color: Color, y: float) -> Label:
